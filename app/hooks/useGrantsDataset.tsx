@@ -5,11 +5,13 @@ import { useContext, useEffect, useMemo, useState } from 'react'
 import FilterSidebar from '../components/FilterSidebar'
 import BvdResearchOnlySwitch from '../components/EbolaResearchPriorities/BvdResearchOnlySwitch'
 import {
+    availableFilters,
     countActiveFilters,
     emptyFilters,
     filterRecords,
     Filters,
     FixedSelectOptionContext,
+    scopeToFixedHierarchy,
 } from '../helpers/filters'
 
 export const EBOLA_BVD_OUTBREAK_ID = 'OBK_EBL_202605_1'
@@ -47,15 +49,16 @@ export default function useGrantsDataset({
             .catch(error => console.error(error))
     }, [])
 
-    // Apply any page-level constraints before user filters.
-    // On outbreak pages with an outbreakId, only include grants tagged
-    // with that outbreak. On all other pages, this is a no-op.
+    // Apply any page-level constraints before user filters: on an outbreak page,
+    // only grants tagged with the outbreak (when it has an ID) and inside its
+    // pinned hierarchy. On all other pages, this is a no-op.
     const pageDataset = useMemo(() => {
-        if (!outbreakId || completeDataset.length === 0) return completeDataset
-        return completeDataset.filter((grant: any) =>
-            grant.OutbreakIds?.includes(outbreakId)
-        )
-    }, [completeDataset, outbreakId])
+        const tagged = outbreakId
+            ? completeDataset.filter((grant: any) => grant.OutbreakIds?.includes(outbreakId))
+            : completeDataset
+
+        return outbreak ? scopeToFixedHierarchy(tagged, availableFilters(), outbreakSelectOptions) : tagged
+    }, [completeDataset, outbreakId, outbreak, outbreakSelectOptions])
 
     // Define filters using useMemo to pass in the fixedSelectOptions
     // This ensures calculations are completed before rendering

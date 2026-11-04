@@ -318,6 +318,18 @@ function emptyFiltersForSchema(
 }
 
 /**
+ * The records inside an outbreak's pinned family/pathogen/disease/strain: the
+ * page's scope before any user filter, so totals count only what the page is about.
+ */
+export function scopeToFixedHierarchy(
+    records: any[],
+    schema: FilterSchema[],
+    fixedSelectOptions: FixedSelectOptions,
+) {
+    return filterRecords(records, emptyFiltersForSchema(schema, fixedSelectOptions), fixedSelectOptions)
+}
+
+/**
  * Filters a dataset (grants or clinical trials) against a set of selected
  * filters. Dataset-agnostic: it only reads the fields named by `filters`, so the
  * caller must pass filters whose keys exist on the records — a filter on a field

@@ -4,11 +4,13 @@ import { useContext, useEffect, useMemo, useState } from 'react'
 
 import ClinicalTrialsFilterSidebar from '../clinical-trials/visualise/ClinicalTrialsFilterSidebar'
 import {
+    availableClinicalTrialsFilters,
     countActiveFilters,
     emptyClinicalTrialsFilters,
     filterRecords,
     Filters,
     FixedSelectOptionContext,
+    scopeToFixedHierarchy,
 } from '../helpers/filters'
 
 interface Options {
@@ -65,11 +67,7 @@ export default function useClinicalTrialsDataset({
     const pageDataset = useMemo(
         () =>
             fixedSelectOptions
-                ? filterRecords(
-                      completeDataset,
-                      emptyClinicalTrialsFilters(fixedSelectOptions),
-                      fixedSelectOptions,
-                  )
+                ? scopeToFixedHierarchy(completeDataset, availableClinicalTrialsFilters(), fixedSelectOptions)
                 : completeDataset,
         [completeDataset, fixedSelectOptions],
     )

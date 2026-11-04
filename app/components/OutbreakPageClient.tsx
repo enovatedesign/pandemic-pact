@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, Suspense, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { ReactNode, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { SwitchHorizontalIcon } from '@heroicons/react/solid'
 
@@ -9,12 +9,7 @@ import LoadingSpinner from './LoadingSpinner'
 import { sidebarSummaryClasses, SidebarLoadingDataset } from './SidebarSummary'
 import DatasetSwitch from './DatasetSwitch'
 import OutbreakDatasetsOverview from './OutbreakDatasetsOverview'
-import {
-    emptyFilters,
-    filterRecords,
-    FixedSelectOptionContext,
-    GlobalFilterContext,
-} from '../helpers/filters'
+import { GlobalFilterContext } from '../helpers/filters'
 import { ShareableStateContext } from '../helpers/share'
 import { DatasetKey } from '../helpers/datasets'
 import { AnnouncementProps, DiseaseLabel } from '../helpers/types'
@@ -71,16 +66,6 @@ function OutbreakPageClientComponent({
         enabled: showClinicalTrials,
         outbreak: true,
     })
-
-    const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
-
-    // The grants page scope is only the outbreak tag; the pinned hierarchy is
-    // applied as a sidebar filter. Apply it here too so the overview and the
-    // switch count grants the same way the trials hook counts trials.
-    const outbreakGrants = useMemo(
-        () => filterRecords(grants.pageDataset, emptyFilters(outbreakSelectOptions), outbreakSelectOptions),
-        [grants.pageDataset, outbreakSelectOptions],
-    )
 
     // Read from the URL once, so a reload or a shared URL opens on the same tab.
     const [dataset, setDatasetState] = useState<DatasetKey>(() =>
@@ -205,7 +190,7 @@ function OutbreakPageClientComponent({
                     {showClinicalTrials && (
                         <>
                             <OutbreakDatasetsOverview
-                                grants={outbreakGrants}
+                                grants={grants.pageDataset}
                                 trials={trials.pageDataset}
                                 loading={grants.loadingDataset || trials.loadingDataset}
                             />
@@ -214,7 +199,7 @@ function OutbreakPageClientComponent({
                                 selected={dataset}
                                 onChange={setDataset}
                                 counts={{
-                                    grants: grants.loadingDataset ? null : outbreakGrants.length,
+                                    grants: grants.loadingDataset ? null : grants.pageDataset.length,
                                     'clinical-trials': trials.loadingDataset ? null : trials.pageDataset.length,
                                 }}
                             />
