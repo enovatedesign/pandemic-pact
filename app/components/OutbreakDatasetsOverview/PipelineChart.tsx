@@ -9,7 +9,8 @@ import { dollarValueFormatter } from '../../helpers/value-formatters'
 import { PipelineStageRow } from '../../helpers/outbreak-pipeline'
 
 const grantsColour = brandColours.blue['700']
-const trialsColour = brandColours.teal['500']
+// Teal 600 is the lightest brand teal with 3:1 contrast against the white chart background.
+const trialsColour = brandColours.teal['600']
 
 interface Props {
     rows: PipelineStageRow[]
