@@ -20,48 +20,53 @@ export default function DatasetSwitch({ selected, onChange, counts }: Props) {
     return (
         <div
             id="dataset-switch"
-            className="relative z-10 mx-auto lg:container flex flex-col items-start gap-3 scroll-mt-[50px]"
+            className="relative z-10 w-full bg-secondary mt-6 lg:mt-12 py-8 lg:py-10 scroll-mt-[50px]"
         >
-            <p className="text-sm font-bold uppercase tracking-wider text-brand-grey-600">
-                Switch Dataset
-            </p>
+            <div className="container flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-1">
+                    <p className="text-xs font-bold uppercase tracking-widest text-primary">
+                        Switch Dataset
+                    </p>
+                    <p className="text-2xl lg:text-3xl text-white">
+                        Explore this outbreak by
+                    </p>
+                </div>
 
-            <TabGroup
-                selectedIndex={options.findIndex(option => option.dataset === selected)}
-                onChange={index => onChange(options[index].dataset)}
-            >
-                <TabList
-                    aria-label="Dataset"
-                    className="flex flex-wrap gap-1 rounded-full bg-white border-2 border-gray-200 p-1"
+                <TabGroup
+                    selectedIndex={options.findIndex(option => option.dataset === selected)}
+                    onChange={index => onChange(options[index].dataset)}
                 >
-                    {options.map(({ dataset, label }) => (
-                        <Tab
-                            key={dataset}
-                            className={({ selected }) => `
-                                flex items-center gap-2 rounded-full px-5 py-2 text-base font-medium
-                                ${selected
-                                    ? 'bg-secondary text-white cursor-default'
-                                    : 'text-gray-600 hover:bg-gray-100'}
-                            `}
-                        >
-                            {({ selected }) => (
-                                <>
-                                    {label}
-                                    {counts[dataset] !== null && (
-                                        <span
-                                            className={`rounded-full px-2 text-sm font-bold ${
-                                                selected ? 'bg-primary text-secondary' : 'bg-gray-100 text-gray-600'
-                                            }`}
-                                        >
-                                            {counts[dataset]?.toLocaleString()}
-                                        </span>
-                                    )}
-                                </>
-                            )}
-                        </Tab>
-                    ))}
-                </TabList>
-            </TabGroup>
+                    <TabList
+                        aria-label="Dataset"
+                        className="flex flex-col sm:flex-row gap-1 rounded-2xl sm:rounded-full bg-white/10 p-1.5 ring-1 ring-white/20"
+                    >
+                        {options.map(({ dataset, label }) => (
+                            <Tab
+                                key={dataset}
+                                className={({ selected }) => `
+                                    flex items-center justify-between sm:justify-start gap-3 rounded-xl sm:rounded-full px-6 py-3 text-base lg:text-lg font-medium transition-colors
+                                    ${selected ? 'bg-primary text-secondary cursor-default' : 'text-white hover:bg-white/10'}
+                                `}
+                            >
+                                {({ selected }) => (
+                                    <>
+                                        {label}
+                                        {counts[dataset] !== null && (
+                                            <span
+                                                className={`rounded-full px-2.5 text-sm font-bold ${
+                                                    selected ? 'bg-secondary text-white' : 'bg-white/15 text-white'
+                                                }`}
+                                            >
+                                                {counts[dataset]?.toLocaleString()}
+                                            </span>
+                                        )}
+                                    </>
+                                )}
+                            </Tab>
+                        ))}
+                    </TabList>
+                </TabGroup>
+            </div>
         </div>
     )
 }
