@@ -38,6 +38,8 @@ interface Props {
     filteredFileName?: string
     /** Which dataset's filter schema to use for the active-filter labels tooltip. */
     dataset?: 'grants' | 'clinical-trials'
+    /** Off for a chart that draws on more than one dataset, which has no single CSV to offer. */
+    dataExport?: boolean
 }
 
 export default function VisualisationCard({
@@ -54,6 +56,7 @@ export default function VisualisationCard({
     filenameToFetch,
     filteredFileName,
     dataset,
+    dataExport = true,
 }: Props) {
     const { filters } = useContext(GlobalFilterContext)
 
@@ -164,6 +167,7 @@ export default function VisualisationCard({
                             filteredFileName={filteredFileName}
                             filterIdKey={dataset === 'clinical-trials' ? 'TrialID' : 'GrantID'}
                             subsetExport={tabs?.[selectedTabIndex]?.subsetExport}
+                            dataExport={dataExport}
                         />
 
                         {tabs && (
