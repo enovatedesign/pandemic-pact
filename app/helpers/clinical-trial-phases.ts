@@ -128,3 +128,24 @@ export const isDiagnosticsD1Grant = (grant: any): boolean =>
  */
 export const matchesDiagnosticsStage = (grant: any, codes: string[]): boolean =>
     (grant?.DiagnosticsD1Sub ?? []).some((code: string) => codes.includes(code))
+
+export type InterventionPathway = 'vaccines' | 'therapeutics' | 'diagnostics'
+
+/** Clinical trials (ICTRP) `Interventions` codes for the three countermeasure pathways. */
+export const pathwayInterventionCode: Record<InterventionPathway, string> = {
+    vaccines: '1',
+    therapeutics: '2',
+    diagnostics: '4',
+}
+
+/**
+ * Clinical trials (ICTRP) `Phase` codes for each row of the trial-phase axis.
+ * Protocols ('1'), veterinary trials and "Not applicable" have no place on it.
+ */
+export const trialPhaseCodes: Record<Exclude<keyof typeof trialPhaseLabels, 'preClinical'>, string[]> = {
+    phase1: ['2'],
+    phase2: ['3'],
+    phase3: ['4'],
+    phase4: ['5'],
+    unspecified: ['7', '8', '99'],
+}

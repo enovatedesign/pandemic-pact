@@ -26,6 +26,11 @@ import { brandColours } from '../../../helpers/colours'
 import { rechartBaseTooltipProps } from '../../../helpers/tooltip'
 import { useSelectOptions } from './useSelectOptions'
 import { labelForCode } from '../../../helpers/sentinel-codes'
+import {
+    InterventionPathway,
+    pathwayInterventionCode,
+    trialPhaseCodes,
+} from '../../../helpers/clinical-trial-phases'
 
 /**
  * Visualisation 3 — Distribution of clinical research registrations by Clinical
@@ -34,20 +39,12 @@ import { labelForCode } from '../../../helpers/sentinel-codes'
  * dictionary (which corrected the Technical Spec's 7/8 swap).
  */
 
-type Pathway = 'vaccines' | 'therapeutics' | 'diagnostics'
-
-const PATHWAY_INTERVENTION_CODE: Record<Pathway, string> = {
-    vaccines: '1',
-    therapeutics: '2',
-    diagnostics: '4',
-}
-
 const PHASE_BUCKETS: { label: string; codes: string[] }[] = [
-    { label: 'Phase I', codes: ['2'] },
-    { label: 'Phase II', codes: ['3'] },
-    { label: 'Phase III', codes: ['4'] },
-    { label: 'Phase IV', codes: ['5'] },
-    { label: 'Unspecified', codes: ['7', '8', '99'] },
+    { label: 'Phase I', codes: trialPhaseCodes.phase1 },
+    { label: 'Phase II', codes: trialPhaseCodes.phase2 },
+    { label: 'Phase III', codes: trialPhaseCodes.phase3 },
+    { label: 'Phase IV', codes: trialPhaseCodes.phase4 },
+    { label: 'Unspecified', codes: trialPhaseCodes.unspecified },
 ]
 
 // D1 sub-category codes are case-sensitive matches against the resolved
@@ -86,11 +83,11 @@ const FALLBACK_COLOUR = brandColours.grey['600']
 // Shape-only fallback rendered (blurred) behind the "no data" message.
 const FALLBACK_VALUES = [4, 7, 5, 6, 3, 4]
 
-const bucketsFor = (pathway: Pathway) =>
+const bucketsFor = (pathway: InterventionPathway) =>
     pathway === 'diagnostics' ? DIAGNOSTIC_STAGES : PHASE_BUCKETS
 
 /** Whether a trial belongs in one of a bucket's x-axis categories. */
-function matchesBucket(trial: any, pathway: Pathway, codes: string[]) {
+function matchesBucket(trial: any, pathway: InterventionPathway, codes: string[]) {
     if (pathway === 'diagnostics') {
         if (trial.DiagnosticsCategorisation !== '1') return false
         if (
@@ -112,8 +109,8 @@ function matchesBucket(trial: any, pathway: Pathway, codes: string[]) {
  * drawn nowhere, so the per-tab CSV must exclude it too or the download won't
  * reconcile with the bars.
  */
-export function plottedTrials(trials: any[], pathway: Pathway) {
-    const interventionCode = PATHWAY_INTERVENTION_CODE[pathway]
+export function plottedTrials(trials: any[], pathway: InterventionPathway) {
+    const interventionCode = pathwayInterventionCode[pathway]
 
     return trials.filter(
         (trial: any) =>
@@ -124,7 +121,7 @@ export function plottedTrials(trials: any[], pathway: Pathway) {
     )
 }
 
-function PathwayChart({ pathway }: { pathway: Pathway }) {
+function PathwayChart({ pathway }: { pathway: InterventionPathway }) {
     const { grants: trials } = useContext(GlobalFilterContext)
     const recruitmentLabels = useSelectOptions('RecruitmentStatus')
 
@@ -136,7 +133,7 @@ function PathwayChart({ pathway }: { pathway: Pathway }) {
         pathway === 'diagnostics' ? 'Development Stage' : 'Clinical Trial Phase'
 
     const { data, statusCodes } = useMemo(() => {
-        const interventionCode = PATHWAY_INTERVENTION_CODE[pathway]
+        const interventionCode = pathwayInterventionCode[pathway]
         const inPathway = trials.filter((t: any) =>
             (t.Interventions ?? []).includes(interventionCode),
         )
@@ -250,7 +247,7 @@ function PathwayChart({ pathway }: { pathway: Pathway }) {
     )
 }
 
-const PATHWAY_TABS: { pathway: Pathway; icon: IconComponent; label: string }[] = [
+const PATHWAY_TABS: { pathway: InterventionPathway; icon: IconComponent; label: string }[] = [
     { pathway: 'vaccines', icon: BeakerIcon, label: 'Vaccines' },
     { pathway: 'therapeutics', icon: ClipboardListIcon, label: 'Therapeutics' },
     { pathway: 'diagnostics', icon: SearchIcon, label: 'Diagnostics' },
