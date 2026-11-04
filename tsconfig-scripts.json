@@ -15,7 +15,8 @@
     "scripts/**/*.ts",
     "./app/api/helpers/search.ts",
     "./app/helpers/csv-filter.ts",
-    "./app/helpers/remote-data.ts"
+    "./app/helpers/remote-data.ts",
+    "./app/helpers/outbreak-pipeline.ts"
   ],
   "exclude": ["node_modules"]
 }
