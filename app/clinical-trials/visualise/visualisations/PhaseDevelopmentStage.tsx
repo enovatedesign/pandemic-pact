@@ -3,18 +3,10 @@
 import { useContext, useMemo } from 'react'
 import type { IconComponent } from '../../../helpers/types'
 import { BeakerIcon, ClipboardListIcon, SearchIcon } from '@heroicons/react/solid'
-import {
-    ResponsiveContainer,
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-} from 'recharts'
+import { Bar } from 'recharts'
 
 import VisualisationCard from '../../../components/VisualisationCard'
+import PhaseBarChart from '../../../components/PhaseBarChart'
 import {
     clinicalTrialsFullDataFilename,
     clinicalTrialsFilteredDataFilename,
@@ -23,7 +15,6 @@ import TooltipContent from '../../../components/TooltipContent'
 import NoDataText from '../../../components/NoData/NoDataText'
 import { GlobalFilterContext } from '../../../helpers/filters'
 import { brandColours } from '../../../helpers/colours'
-import { rechartBaseTooltipProps } from '../../../helpers/tooltip'
 import { useSelectOptions } from './useSelectOptions'
 import { labelForCode } from '../../../helpers/sentinel-codes'
 import {
@@ -179,71 +170,28 @@ function PathwayChart({ pathway }: { pathway: InterventionPathway }) {
     }
 
     return (
-        // `relative` confines NoDataText's `absolute inset-0` overlay to the
-        // chart. Without it the overlay resolves against the card wrapper and
-        // covers the tab controls, making the pathway impossible to switch away
-        // from once an empty one is selected.
-        <div className="w-full relative">
-            <div className={['w-full', noData && 'blur-md'].filter(Boolean).join(' ')}>
-                <div style={{ width: '100%', height: 420 }}>
-                    <ResponsiveContainer>
-                        <BarChart
-                            data={noData ? fallbackData : data}
-                            margin={{ top: 8, right: 16, bottom: 8, left: 24 }}
-                        >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                            <XAxis
-                                dataKey="stage"
-                                tick={{ fontSize: 12 }}
-                                height={48}
-                                label={{
-                                    value: xAxisLabel,
-                                    position: 'insideBottom',
-                                    offset: 0,
-                                    style: { textAnchor: 'middle' },
-                                }}
-                            />
-                            <YAxis
-                                allowDecimals={false}
-                                label={{
-                                    value: 'Number of clinical trials',
-                                    position: 'left',
-                                    angle: -90,
-                                    style: { textAnchor: 'middle' },
-                                    offset: 10,
-                                }}
-                            />
-                            {!noData && (
-                                <Tooltip
-                                    content={tooltipContent}
-                                    cursor={{ fill: 'transparent' }}
-                                    {...rechartBaseTooltipProps}
-                                />
-                            )}
-                            {!noData && (
-                                <Legend wrapperStyle={{ paddingTop: 16 }} />
-                            )}
-
-                            {noData ? (
-                                <Bar dataKey="fallback" fill={brandColours.grey['400']} />
-                            ) : (
-                                statusCodes.map(code => (
-                                    <Bar
-                                        key={code}
-                                        dataKey={code}
-                                        stackId="recruitment"
-                                        name={labelForCode(code, recruitmentLabels)}
-                                        fill={RECRUITMENT_COLOURS[code] ?? FALLBACK_COLOUR}
-                                    />
-                                ))
-                            )}
-                        </BarChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-            {noData && <NoDataText />}
-        </div>
+        <PhaseBarChart
+            data={noData ? fallbackData : data}
+            xAxisLabel={xAxisLabel}
+            yAxisLabel="Number of clinical trials"
+            tooltipContent={tooltipContent}
+            noData={noData}
+            noDataOverlay={<NoDataText />}
+        >
+            {noData ? (
+                <Bar dataKey="fallback" fill={brandColours.grey['400']} />
+            ) : (
+                statusCodes.map(code => (
+                    <Bar
+                        key={code}
+                        dataKey={code}
+                        stackId="recruitment"
+                        name={labelForCode(code, recruitmentLabels)}
+                        fill={RECRUITMENT_COLOURS[code] ?? FALLBACK_COLOUR}
+                    />
+                ))
+            )}
+        </PhaseBarChart>
     )
 }
 
