@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test'
-import { collectPageErrors, LOADING_DATASET_TEXT } from './helpers'
+import { test, expect, Page } from '@playwright/test'
+import { collectPageErrors } from './helpers'
 
 /**
  * The dataset switch only renders where an editor has turned on "Show clinical
@@ -8,11 +8,23 @@ import { collectPageErrors, LOADING_DATASET_TEXT } from './helpers'
  */
 const outbreakPath = process.env.OUTBREAK_WITH_TRIALS_PATH ?? '/outbreaks/ebola-3'
 
+/**
+ * The sidebar's loading text isn't in the server HTML, so its absence proves
+ * nothing. A switch count badge or a drawn chart only exists once the page has
+ * hydrated and loaded its data, so clicks after this are handled.
+ */
+const waitUntilInteractive = (page: Page) =>
+    page.waitForFunction(
+        () => document.querySelector('#dataset-switch button span, .recharts-surface'),
+        undefined,
+        { timeout: 60_000 },
+    )
+
 test.describe('outbreak dataset switch', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto(outbreakPath, { waitUntil: 'domcontentloaded' })
 
-        await expect(page.getByText(LOADING_DATASET_TEXT)).toBeHidden({ timeout: 60_000 })
+        await waitUntilInteractive(page)
 
         test.skip(
             (await page.locator('#dataset-switch').count()) === 0,
@@ -40,6 +52,7 @@ test.describe('outbreak dataset switch', () => {
         await expect(page.locator('#research-categories')).toHaveCount(0)
 
         await page.reload({ waitUntil: 'domcontentloaded' })
+        await waitUntilInteractive(page)
 
         await expect(datasetSwitch.getByRole('button', { name: /Clinical trials/ })).toHaveAttribute('aria-pressed', 'true')
         await expect(page.locator('#ct-phase-development-stage')).toBeAttached()
