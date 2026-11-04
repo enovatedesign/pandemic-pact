@@ -64,10 +64,10 @@ function VisualisePageClientComponent({ title, summary, announcements }: Props) 
                     sidebar={sidebar}
                     announcements={announcements}
                 >
-                    <ScrollJumpBar items={clinicalTrialsJumpCards} />
+                    <ScrollJumpBar items={clinicalTrialsJumpCards()} />
 
                     <JumpCards
-                        items={clinicalTrialsJumpCards}
+                        items={clinicalTrialsJumpCards()}
                         gridClassName="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
                     />
 
