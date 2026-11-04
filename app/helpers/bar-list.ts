@@ -414,3 +414,51 @@ export const prepareBarChartData = (
         }
     }).sort((a: any, b: any) => b['Total Grants'] - a['Total Grants'])
 }
+const clinicalResearchSubCatLabels = [
+    'Pre-clinical studies',
+    'Phase 0 clinical trial',
+    'Phase 1 clinical trial',
+    'Phase 2 clinical trial',
+    'Phase 3 clinical trial',
+    'Phase 4 clinical trial',
+    'Clinical trial (unspecified trial phase)'
+]
+
+export const therapeuticsResearchCategoryLabel = 'Therapeutics research, development and implementation'
+export const vaccinesResearchCategoryLabel = 'Vaccines research, development and implementation'
+
+// A research category's clinical research sub categories, keeping the parental
+// relationship so sub categories shared by name across categories don't mix.
+const clinicalResearchSubCategoriesOf = (categoryLabel: string) => {
+    const parentCategory = selectOptions['ResearchCat'].find(option =>
+        option.label === categoryLabel
+    )
+
+    const subCategories = selectOptions['ResearchSubcat']
+        .filter(option => clinicalResearchSubCatLabels.includes(option.label))
+        .filter(({ parent }: { parent: string }) => parent === parentCategory?.value)
+
+    return {
+        label: parentCategory?.label ?? '',
+        data: subCategories
+    }
+}
+
+/**
+ * Grants placed by clinical trial phase / development stage for each clinical
+ * research section: Therapeutics, Vaccines, Diagnostics and Clinical trials for
+ * disease management, in that order.
+ */
+export const prepareClinicalResearchSubCategoryData = (grants: any[]) => [
+    ...formatPhasesToPrepareForSubCategories(
+        grants,
+        [
+            clinicalResearchSubCategoriesOf(therapeuticsResearchCategoryLabel),
+            clinicalResearchSubCategoriesOf(vaccinesResearchCategoryLabel),
+        ],
+        'ResearchSubcat'
+    ),
+    // Diagnostics is bucketed by development stage rather than trial phase
+    prepareDiagnosticsDevelopmentStagesSubCategory(grants),
+    prepareClinicalTrialPhasesForResearchSubCategories('Clinical trials for disease management', grants)
+]
