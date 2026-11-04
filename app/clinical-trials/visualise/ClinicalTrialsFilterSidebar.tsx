@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Dialog, DialogDescription, DialogPanel, DialogTitle } from '@headlessui/react'
 import { XIcon, InformationCircleIcon } from '@heroicons/react/solid'
 
@@ -13,6 +13,7 @@ import ClinicalTrialsCoverageInfoModal from '../ClinicalTrialsCoverageInfoModal'
 import {
     Filters,
     FilterSchema,
+    FixedSelectOptionContext,
     availableClinicalTrialsFilters,
     emptyClinicalTrialsFilters,
     pluralizeFilterLabel,
@@ -28,6 +29,7 @@ interface Props {
     loadingDataset?: boolean
     excludeLinkedTrials: boolean
     setExcludeLinkedTrials: (value: boolean) => void
+    outbreak?: boolean
 }
 
 export default function ClinicalTrialsFilterSidebar({
@@ -38,7 +40,11 @@ export default function ClinicalTrialsFilterSidebar({
     loadingDataset = false,
     excludeLinkedTrials,
     setExcludeLinkedTrials,
+    outbreak = false,
 }: Props) {
+    const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
+    const fixedSelectOptions = outbreak ? outbreakSelectOptions : undefined
+
     const [showAdvanced, setShowAdvanced] = useState(false)
     const [linkedInfoOpen, setLinkedInfoOpen] = useState(false)
 
@@ -164,6 +170,8 @@ export default function ClinicalTrialsFilterSidebar({
                 selectedFilters={selectedFilters}
                 setSelectedOptions={setSelectedOptions}
                 isVisualisePage={true}
+                fixedSelectOptions={fixedSelectOptions}
+                outbreak={outbreak}
             />
 
             {standardFilters.map(renderFilter)}
@@ -188,7 +196,7 @@ export default function ClinicalTrialsFilterSidebar({
                                 size="xsmall"
                                 customClasses="flex items-center gap-1"
                                 onClick={() => {
-                                    setSelectedFilters(emptyClinicalTrialsFilters())
+                                    setSelectedFilters(emptyClinicalTrialsFilters(fixedSelectOptions))
                                     setExcludeLinkedTrials(false)
                                 }}
                             >
