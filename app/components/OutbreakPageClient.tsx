@@ -2,6 +2,7 @@
 
 import { ReactNode, Suspense, useCallback, useContext, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { SwitchHorizontalIcon } from '@heroicons/react/solid'
 
 import Layout from './Layout'
 import LoadingSpinner from './LoadingSpinner'
@@ -113,11 +114,6 @@ function OutbreakPageClientComponent({
         [params, pathname],
     )
 
-    const selectDatasetFromOverview = (next: DatasetKey) => {
-        setDataset(next)
-        document.getElementById('dataset-switch')?.scrollIntoView({ behavior: 'smooth' })
-    }
-
     const { setSelectedFilters: setGrantsFilters } = grants
     const { setSelectedFilters: setTrialsFilters, setExcludeLinkedTrials } = trials
 
@@ -187,9 +183,16 @@ function OutbreakPageClientComponent({
                     announcements={announcements}
                 >
                     {renderedDataset === 'clinical-trials' ? (
-                        <ScrollJumpBar items={clinicalTrialsJumpCards(true)} />
+                        <ScrollJumpBar
+                            items={clinicalTrialsJumpCards(true)}
+                            actions={showClinicalTrials && switchDatasetLink}
+                        />
                     ) : (
-                        <VisualisationJumpMenu outbreak={true} disease={diseaseLabel} />
+                        <VisualisationJumpMenu
+                            outbreak={true}
+                            disease={diseaseLabel}
+                            actions={showClinicalTrials && switchDatasetLink}
+                        />
                     )}
 
                     {!showClinicalTrials && (
@@ -204,7 +207,6 @@ function OutbreakPageClientComponent({
                                 grants={outbreakGrants}
                                 trials={trials.pageDataset}
                                 loading={grants.loadingDataset || trials.loadingDataset}
-                                onSelectDataset={selectDatasetFromOverview}
                             />
 
                             <DatasetSwitch
@@ -246,6 +248,16 @@ function OutbreakPageClientComponent({
         </GlobalFilterContext.Provider>
     )
 }
+
+const switchDatasetLink = (
+    <a
+        href="#dataset-switch"
+        className="inline-flex items-center gap-2 rounded-full bg-secondary text-white uppercase py-2 px-4 hover:bg-secondary-lighter focus:bg-secondary-lighter focus:outline-none"
+    >
+        <span className="text-xs sm:text-sm font-medium">Switch Dataset</span>
+        <SwitchHorizontalIcon className="h-5 w-5" aria-hidden="true" />
+    </a>
+)
 
 const switchingSidebar = {
     openContent: (

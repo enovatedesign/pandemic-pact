@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, ReactNode } from 'react'
 import { ChevronDownIcon } from '@heroicons/react/solid'
 import Image from "next/image"
 import AnimateHeight from 'react-animate-height';
@@ -6,9 +6,11 @@ import { JumpCardItem } from '../visualise/components/types';
 
 interface Props {
     items: JumpCardItem[]
+    /** Extra controls shown beside the dropdown button. */
+    actions?: ReactNode
 }
 
-export default function JumpMenu({ items }: Props) {
+export default function JumpMenu({ items, actions }: Props) {
 
     const [isOpen, setIsOpen] = useState<Boolean>(false)
 
@@ -33,12 +35,16 @@ export default function JumpMenu({ items }: Props) {
         <div className="container py-2">
             <span className="sr-only">Jump to a visualisation on this page</span>
             <div className="relative w-full text-center sm:text-right">
-                <button onClick={() => setIsOpen(true)} className="inline-flex items-center rounded-full bg-primary uppercase py-2 px-4 hover:bg-primary-darker focus:bg-primary-darker focus:outline-none">
-                    <span className="text-xs sm:text-sm font-medium">
-                        Jump to a visualisation collection
-                    </span>
-                    <ChevronDownIcon className="h-5 w-5" aria-hidden="true" />
-                </button>
+                <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                    {actions}
+
+                    <button onClick={() => setIsOpen(true)} className="inline-flex items-center rounded-full bg-primary uppercase py-2 px-4 hover:bg-primary-darker focus:bg-primary-darker focus:outline-none">
+                        <span className="text-xs sm:text-sm font-medium">
+                            Jump to a visualisation collection
+                        </span>
+                        <ChevronDownIcon className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                </div>
 
                 {linkableItems.length > 0 && (
                     <div className="absolute right-0 left-0 z-10 mt-2 lg:max-w-5xl lg:left-auto origin-top-right bg-white rounded-b-lg shadow-2xl">

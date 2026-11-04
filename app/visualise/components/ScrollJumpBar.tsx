@@ -1,5 +1,6 @@
 'use client'
 
+import { ReactNode } from 'react'
 import AnimateHeight from 'react-animate-height'
 
 import JumpMenu from '@/app/components/JumpMenu'
@@ -8,6 +9,7 @@ import { useScrollJumpBarVisibility } from './useScrollJumpBarVisibility'
 
 interface Props {
     items: JumpCardItem[]
+    actions?: ReactNode
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * shared {@link useScrollJumpBarVisibility} hook. Shared by the grants and
  * clinical-trials visualise pages.
  */
-const ScrollJumpBar = ({ items }: Props) => {
+const ScrollJumpBar = ({ items, actions }: Props) => {
     const visible = useScrollJumpBarVisibility()
 
     const hasLinkableItems = items.some(item => item.url)
@@ -29,7 +31,7 @@ const ScrollJumpBar = ({ items }: Props) => {
             height={visible ? 'auto' : 0}
             className="sticky w-full z-20 top-0 backdrop-blur-sm bg-primary-lighter/75"
         >
-            <JumpMenu items={items} />
+            <JumpMenu items={items} actions={actions} />
         </AnimateHeight>
     )
 }

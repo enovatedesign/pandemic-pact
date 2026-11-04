@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { sumBy } from 'lodash'
-import { BeakerIcon, ClipboardListIcon, EyeIcon, SearchIcon } from '@heroicons/react/solid'
+import { BeakerIcon, ClipboardListIcon, SearchIcon } from '@heroicons/react/solid'
 
 import VisualisationCard from '../VisualisationCard'
 import LoadingSpinner from '../LoadingSpinner'
@@ -41,11 +41,10 @@ interface Props {
     grants: any[]
     trials: any[]
     loading: boolean
-    onSelectDataset: (dataset: DatasetKey) => void
 }
 
 /** Both of an outbreak page's datasets side by side, ahead of the switch that picks one. */
-export default function OutbreakDatasetsOverview({ grants, trials, loading, onSelectDataset }: Props) {
+export default function OutbreakDatasetsOverview({ grants, trials, loading }: Props) {
     const grantsSections = useMemo(() => prepareClinicalResearchSubCategoryData(grants), [grants])
 
     const tabs = useMemo(
@@ -69,13 +68,11 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading, onSe
     const stats: {
         dataset: DatasetKey
         heading: string
-        buttonLabel: string
         facts: { label: string; value: string }[]
     }[] = [
         {
             dataset: 'grants',
             heading: 'Grant funding',
-            buttonLabel: 'View grant funding',
             facts: [
                 { label: 'Grants', value: grants.length.toLocaleString() },
                 {
@@ -87,7 +84,6 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading, onSe
         {
             dataset: 'clinical-trials',
             heading: 'Clinical trials',
-            buttonLabel: 'View clinical trials',
             facts: [
                 { label: 'Trial registrations', value: trials.length.toLocaleString() },
                 {
@@ -114,21 +110,11 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading, onSe
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8">
-                    {stats.map(({ dataset, heading, buttonLabel, facts }) => (
+                    {stats.map(({ dataset, heading, facts }) => (
                         <div key={dataset} className="bg-primary/40 p-4 rounded-2xl flex flex-col gap-4">
-                            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-                                <h3 className="uppercase tracking-widest font-bold text-sm text-secondary whitespace-nowrap">
-                                    {heading}
-                                </h3>
-                                <button
-                                    type="button"
-                                    onClick={() => onSelectDataset(dataset)}
-                                    className="flex justify-between items-center gap-2 rounded-full py-1 px-3 border-2 border-secondary bg-secondary text-white text-sm lg:text-base font-medium uppercase whitespace-nowrap hover:bg-secondary-darker hover:border-primary transition duration-300"
-                                >
-                                    {buttonLabel}
-                                    <EyeIcon className="w-4 h-4 lg:w-6 lg:h-6" aria-hidden="true" />
-                                </button>
-                            </div>
+                            <h3 className="uppercase tracking-widest font-bold text-sm text-secondary">
+                                {heading}
+                            </h3>
 
                             <dl className="grow grid grid-cols-2 gap-4">
                                 {facts.map(({ label, value }) => (
