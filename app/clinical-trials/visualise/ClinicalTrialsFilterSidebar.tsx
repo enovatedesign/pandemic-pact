@@ -7,7 +7,7 @@ import { XIcon, InformationCircleIcon } from '@heroicons/react/solid'
 import MultiSelect from '../../components/MultiSelect'
 import Switch from '../../components/Switch'
 import Button from '../../components/Button'
-import LoadingSpinner from '../../components/LoadingSpinner'
+import { sidebarSummaryClasses, SidebarLoadingDataset } from '../../components/SidebarSummary'
 import CMSFilterBlock from '../../components/CMS/HierarchicalFiltersBlock'
 import ClinicalTrialsCoverageInfoModal from '../ClinicalTrialsCoverageInfoModal'
 import {
@@ -128,15 +128,10 @@ export default function ClinicalTrialsFilterSidebar({
 
     return (
         <div className="flex flex-col items-start justify-start gap-y-4">
-            <div className="text-white w-full p-4 rounded-xl bg-gradient-to-l from-primary/20 shadow-[inset_0_0_10px_rgba(98,213,209,0.25)] flex justify-between items-start gap-2">
+            <div className={sidebarSummaryClasses}>
                 <p className="flex flex-col gap-1">
                     {loadingDataset ? (
-                        <>
-                            <span className="text-xs font-bold text-gray-300 uppercase">
-                                Loading Dataset
-                            </span>
-                            <LoadingSpinner className="size-9 animate-spin shrink-0 text-primary" />
-                        </>
+                        <SidebarLoadingDataset />
                     ) : globallyFilteredDataset.length < completeDataset.length ? (
                         <>
                             <span className="text-xs font-bold text-gray-300 uppercase">

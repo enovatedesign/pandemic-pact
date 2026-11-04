@@ -6,7 +6,7 @@ import selectOptions from '@/data/dist/select-options.json'
 import rrnaHierarchyFilters from '@/public/manual-rrna-hierarchy-filters.json'
 import regionToCountryMapping from '@/data/source/region-to-country-mapping.json'
 
-import LoadingSpinner from '@/app/components/LoadingSpinner'
+import { sidebarSummaryClasses, SidebarLoadingDataset } from '../components/SidebarSummary'
 import { customSelectThemeColours } from '@/app/helpers/select-colours'
 import Switch from '@/app/components/Switch'
 import CMSFilterBlock from '@/app/components/CMS/HierarchicalFiltersBlock'
@@ -91,15 +91,10 @@ const RrnaFilterSidebar = ({
 
     return (
         <div className="flex flex-col items-start justify-start gap-y-4">
-            <div className="text-white w-full p-4 rounded-xl bg-gradient-to-l from-primary/20 shadow-[inset_0_0_10px_rgba(98,213,209,0.25)] flex justify-between items-start gap-2">
+            <div className={sidebarSummaryClasses}>
                 <p className="flex flex-col gap-1">
                     {loadingDataset ? (
-                        <>
-                            <span className="text-xs font-bold text-gray-300 uppercase">
-                                Loading Dataset
-                            </span>
-                            <LoadingSpinner className="size-9 animate-spin shrink-0 text-primary" />
-                        </>
+                        <SidebarLoadingDataset />
                     ) : (
                         <>
                             {globallyFilteredDataset.length <

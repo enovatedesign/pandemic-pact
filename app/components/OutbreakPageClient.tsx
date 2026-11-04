@@ -6,6 +6,7 @@ import { SwitchHorizontalIcon } from '@heroicons/react/solid'
 
 import Layout from './Layout'
 import LoadingSpinner from './LoadingSpinner'
+import { sidebarSummaryClasses, SidebarLoadingDataset } from './SidebarSummary'
 import DatasetSwitch from './DatasetSwitch'
 import OutbreakDatasetsOverview from './OutbreakDatasetsOverview'
 import {
@@ -261,13 +262,8 @@ const switchDatasetLink = (
 
 const switchingSidebar = {
     openContent: (
-        <div className="text-white w-full p-4 rounded-xl bg-gradient-to-l from-primary/20 shadow-[inset_0_0_10px_rgba(98,213,209,0.25)]">
-            <p className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-gray-300 uppercase">
-                    Loading Dataset
-                </span>
-                <LoadingSpinner className="size-9 animate-spin shrink-0 text-primary" />
-            </p>
+        <div className={sidebarSummaryClasses}>
+            <SidebarLoadingDataset />
         </div>
     ),
     closedContent: (
