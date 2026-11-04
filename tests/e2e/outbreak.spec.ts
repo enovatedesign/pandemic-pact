@@ -31,7 +31,9 @@ test.describe('outbreak dataset switch', () => {
     test('switching to clinical trials swaps the charts and keeps the choice in the URL', async ({ page }) => {
         const { pageErrors } = collectPageErrors(page)
 
-        await page.getByRole('tab', { name: /Clinical trials/ }).click()
+        const datasetSwitch = page.locator('#dataset-switch')
+
+        await datasetSwitch.getByRole('button', { name: /Clinical trials/ }).click()
 
         await expect(page).toHaveURL(/[?&]dataset=clinical-trials\b/)
         await expect(page.locator('#ct-phase-development-stage')).toBeAttached()
@@ -39,10 +41,10 @@ test.describe('outbreak dataset switch', () => {
 
         await page.reload({ waitUntil: 'domcontentloaded' })
 
-        await expect(page.getByRole('tab', { name: /Clinical trials/ })).toHaveAttribute('aria-selected', 'true')
+        await expect(datasetSwitch.getByRole('button', { name: /Clinical trials/ })).toHaveAttribute('aria-pressed', 'true')
         await expect(page.locator('#ct-phase-development-stage')).toBeAttached()
 
-        await page.getByRole('tab', { name: /Grant funding/ }).click()
+        await datasetSwitch.getByRole('button', { name: /Grant funding/ }).click()
 
         await expect(page).not.toHaveURL(/dataset=/)
         await expect(page.locator('#research-categories')).toBeAttached()

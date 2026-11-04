@@ -125,7 +125,10 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading }: Pr
                                         <dt className="uppercase text-xs tracking-widest font-bold">{label}</dt>
                                         <dd className="text-lg md:text-3xl lg:text-4xl font-bold mt-2">
                                             {loading ? (
-                                                <LoadingSpinner className="size-8 animate-spin text-secondary" />
+                                                <>
+                                                    <LoadingSpinner className="size-8 animate-spin text-secondary" aria-hidden="true" />
+                                                    <span className="sr-only">Loading</span>
+                                                </>
                                             ) : (
                                                 value
                                             )}

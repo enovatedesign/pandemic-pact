@@ -1,7 +1,5 @@
 'use client'
 
-import { Tab, TabGroup, TabList } from '@headlessui/react'
-
 import { DatasetKey } from '../helpers/datasets'
 
 interface Props {
@@ -15,7 +13,11 @@ const options: { dataset: DatasetKey; label: string }[] = [
     { dataset: 'clinical-trials', label: 'Clinical trials' },
 ]
 
-/** Picks which dataset drives the sidebar and visualisations below it. */
+/**
+ * Picks which dataset drives the sidebar and visualisations below it. Toggle
+ * buttons rather than tabs: it swaps content elsewhere on the page, not a panel
+ * of its own.
+ */
 export default function DatasetSwitch({ selected, onChange, counts }: Props) {
     return (
         <div
@@ -27,45 +29,45 @@ export default function DatasetSwitch({ selected, onChange, counts }: Props) {
                     <p className="text-xs font-bold uppercase tracking-widest text-primary">
                         Switch Dataset
                     </p>
-                    <p className="text-2xl lg:text-3xl text-white">
+                    <h2 id="dataset-switch-heading" className="text-2xl lg:text-3xl text-white">
                         Explore this outbreak by
-                    </p>
+                    </h2>
                 </div>
 
-                <TabGroup
-                    selectedIndex={options.findIndex(option => option.dataset === selected)}
-                    onChange={index => onChange(options[index].dataset)}
+                <div
+                    role="group"
+                    aria-labelledby="dataset-switch-heading"
+                    className="flex flex-col sm:flex-row gap-1 rounded-2xl sm:rounded-full bg-white/10 p-1.5 ring-1 ring-white/20"
                 >
-                    <TabList
-                        aria-label="Dataset"
-                        className="flex flex-col sm:flex-row gap-1 rounded-2xl sm:rounded-full bg-white/10 p-1.5 ring-1 ring-white/20"
-                    >
-                        {options.map(({ dataset, label }) => (
-                            <Tab
+                    {options.map(({ dataset, label }) => {
+                        const isSelected = dataset === selected
+
+                        return (
+                            <button
                                 key={dataset}
-                                className={({ selected }) => `
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => onChange(dataset)}
+                                className={`
                                     flex items-center justify-between sm:justify-start gap-3 rounded-xl sm:rounded-full px-6 py-3 text-base lg:text-lg font-medium transition-colors
-                                    ${selected ? 'bg-primary text-secondary cursor-default' : 'text-white hover:bg-white/10'}
+                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary
+                                    ${isSelected ? 'bg-primary text-secondary cursor-default' : 'text-white hover:bg-white/10'}
                                 `}
                             >
-                                {({ selected }) => (
-                                    <>
-                                        {label}
-                                        {counts[dataset] !== null && (
-                                            <span
-                                                className={`rounded-full px-2.5 text-sm font-bold ${
-                                                    selected ? 'bg-secondary text-white' : 'bg-white/15 text-white'
-                                                }`}
-                                            >
-                                                {counts[dataset]?.toLocaleString()}
-                                            </span>
-                                        )}
-                                    </>
+                                {label}
+                                {counts[dataset] !== null && (
+                                    <span
+                                        className={`rounded-full px-2.5 text-sm font-bold ${
+                                            isSelected ? 'bg-secondary text-white' : 'bg-white/15 text-white'
+                                        }`}
+                                    >
+                                        {counts[dataset]?.toLocaleString()}
+                                    </span>
                                 )}
-                            </Tab>
-                        ))}
-                    </TabList>
-                </TabGroup>
+                            </button>
+                        )
+                    })}
+                </div>
             </div>
         </div>
     )

@@ -123,6 +123,8 @@ function OutbreakPageClientComponent({
 
     const active = renderedDataset === 'clinical-trials' ? trials : grants
 
+    const switchingLabel = `Loading ${dataset === 'clinical-trials' ? 'clinical trials' : 'grant funding'}`
+
     // Memoised so the urgent render of a switch leaves every chart untouched.
     const filterContext = useMemo(
         () => ({
@@ -215,17 +217,23 @@ function OutbreakPageClientComponent({
                         </>
                     )}
 
-                    <div className="relative">
+                    <div className="relative" aria-busy={switching}>
+                        {/* Always mounted so screen readers announce the text when it changes. */}
+                        <p role="status" className="sr-only">
+                            {switching && switchingLabel}
+                        </p>
+
                         {switching && (
-                            <div className="absolute inset-0 z-30 flex justify-center">
+                            <div className="absolute inset-0 z-30 flex justify-center" aria-hidden="true">
                                 <div className="sticky top-1/3 h-fit mt-12 flex items-center gap-3 rounded-xl bg-white px-6 py-4 shadow-lg text-secondary">
                                     <LoadingSpinner className="size-8 animate-spin text-primary" />
-                                    Loading {dataset === 'clinical-trials' ? 'clinical trials' : 'grant funding'}
+                                    {switchingLabel}
                                 </div>
                             </div>
                         )}
 
-                        <div className={switching ? 'opacity-30 pointer-events-none' : undefined}>
+                        {/* Inert so the stale charts can't be focused or used while the new ones render. */}
+                        <div className={switching ? 'opacity-30' : undefined} inert={switching}>
                             {visualisations}
                         </div>
                     </div>
