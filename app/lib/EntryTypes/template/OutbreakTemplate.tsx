@@ -2,6 +2,7 @@
 
 import OutbreakPageClient from "../../../components/OutbreakPageClient"
 import Matrix from "../../../components/ContentBuilder"
+import { BlockSpacingContext } from "../../../components/ContentBuilder/BlockWrapper"
 import { AnnouncementProps, CMSDiseaseFilter, CMSFamilyFilter, CMSStrainFilter } from "@/app/helpers/types"
 import { FixedSelectOptionContext } from '@/app/helpers/filters'
 import { useMemo, useState } from "react"
@@ -42,7 +43,9 @@ export default function OutbreakTemplate({data, announcements}: Props) {
                 showClinicalTrials={Boolean(entry.showClinicalTrials)}
             >
                 {entry.bodyContent && entry.bodyContent.length > 0 && (
-                    <Matrix blocks={entry.bodyContent} />
+                    <BlockSpacingContext.Provider value="reduced">
+                        <Matrix blocks={entry.bodyContent} />
+                    </BlockSpacingContext.Provider>
                 )}
             </OutbreakPageClient>
         </FixedSelectOptionContext.Provider>
