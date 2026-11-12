@@ -35,7 +35,7 @@ test.describe('outbreak dataset switch', () => {
     test('the overview shows both datasets', async ({ page }) => {
         const overview = page.locator('#datasets-overview')
 
-        await expect(overview.getByText('Grant funding')).toBeVisible()
+        await expect(overview.getByText('Funding awards')).toBeVisible()
         await expect(overview.getByText('Clinical trials', { exact: true })).toBeVisible()
     })
 
@@ -56,7 +56,7 @@ test.describe('outbreak dataset switch', () => {
         await expect(datasetSwitch.getByRole('button', { name: /Clinical trials/ })).toHaveAttribute('aria-pressed', 'true')
         await expect(page.locator('#ct-phase-development-stage')).toBeAttached()
 
-        await datasetSwitch.getByRole('button', { name: /Grant funding/ }).click()
+        await datasetSwitch.getByRole('button', { name: /Funding awards/ }).click()
 
         await expect(page).not.toHaveURL(/dataset=/)
         await expect(page.locator('#research-categories')).toBeAttached()

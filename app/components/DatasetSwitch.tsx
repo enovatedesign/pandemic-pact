@@ -9,7 +9,7 @@ interface Props {
 }
 
 const options: { dataset: DatasetKey; label: string }[] = [
-    { dataset: 'grants', label: 'Grant funding' },
+    { dataset: 'grants', label: 'Funding awards' },
     { dataset: 'clinical-trials', label: 'Clinical trials' },
 ]
 

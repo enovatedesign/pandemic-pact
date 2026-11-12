@@ -24,9 +24,9 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading }: Pr
     }[] = [
         {
             dataset: 'grants',
-            heading: 'Grant funding',
+            heading: 'Funding awards',
             facts: [
-                { label: 'Grants', value: grants.length.toLocaleString() },
+                { label: 'Awards', value: grants.length.toLocaleString() },
                 {
                     label: 'Known financial commitments',
                     value: dollarValueFormatter(sumBy(grants, grant => Number(grant.GrantAmountConverted) || 0)),

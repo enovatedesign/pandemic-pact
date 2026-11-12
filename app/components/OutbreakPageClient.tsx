@@ -123,7 +123,7 @@ function OutbreakPageClientComponent({
 
     const active = renderedDataset === 'clinical-trials' ? trials : grants
 
-    const switchingLabel = `Loading ${dataset === 'clinical-trials' ? 'clinical trials' : 'grant funding'}`
+    const switchingLabel = `Loading ${dataset === 'clinical-trials' ? 'clinical trials' : 'funding awards'}`
 
     // Memoised so the urgent render of a switch leaves every chart untouched.
     const filterContext = useMemo(
