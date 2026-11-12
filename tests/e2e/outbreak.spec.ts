@@ -37,7 +37,6 @@ test.describe('outbreak dataset switch', () => {
 
         await expect(overview.getByText('Grant funding')).toBeVisible()
         await expect(overview.getByText('Clinical trials', { exact: true })).toBeVisible()
-        await expect(page.locator('#countermeasure-pipeline .recharts-surface').first()).toBeVisible()
     })
 
     test('switching to clinical trials swaps the charts and keeps the choice in the URL', async ({ page }) => {

@@ -424,8 +424,8 @@ const clinicalResearchSubCatLabels = [
     'Clinical trial (unspecified trial phase)'
 ]
 
-export const therapeuticsResearchCategoryLabel = 'Therapeutics research, development and implementation'
-export const vaccinesResearchCategoryLabel = 'Vaccines research, development and implementation'
+const therapeuticsResearchCategoryLabel = 'Therapeutics research, development and implementation'
+const vaccinesResearchCategoryLabel = 'Vaccines research, development and implementation'
 
 // A research category's clinical research sub categories, keeping the parental
 // relationship so sub categories shared by name across categories don't mix.
