@@ -257,6 +257,9 @@ export function availableClinicalTrialsFilters(): FilterSchema[] {
         { label: 'Vulnerable Populations', field: 'VulnerablePopulations', advanced: true, isPlural: true },
         { label: 'Occupations of Interest', field: 'OccupationalGroups', advanced: true, isPlural: true },
         { label: 'Gender', field: 'Gender', advanced: true },
+
+        // Driven by the "BVD research only" switch in the sidebar
+        { label: 'BVD Research', field: 'BvdResearchAward', isHidden: true },
     ]
 }
 

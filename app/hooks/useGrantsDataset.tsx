@@ -11,10 +11,8 @@ import {
     filterRecords,
     Filters,
     FixedSelectOptionContext,
-    scopeToFixedHierarchy,
 } from '../helpers/filters'
-
-export const EBOLA_BVD_OUTBREAK_ID = 'OBK_EBL_202605_1'
+import { EBOLA_BVD_OUTBREAK_ID, scopeToOutbreakPage } from '../helpers/outbreaks'
 
 interface Options {
     outbreak?: boolean
@@ -49,16 +47,13 @@ export default function useGrantsDataset({
             .catch(error => console.error(error))
     }, [])
 
-    // Apply any page-level constraints before user filters: on an outbreak page,
-    // only grants tagged with the outbreak (when it has an ID) and inside its
-    // pinned hierarchy. On all other pages, this is a no-op.
-    const pageDataset = useMemo(() => {
-        const tagged = outbreakId
-            ? completeDataset.filter((grant: any) => grant.OutbreakIds?.includes(outbreakId))
-            : completeDataset
-
-        return outbreak ? scopeToFixedHierarchy(tagged, availableFilters(), outbreakSelectOptions) : tagged
-    }, [completeDataset, outbreakId, outbreak, outbreakSelectOptions])
+    const pageDataset = useMemo(
+        () => scopeToOutbreakPage(completeDataset, availableFilters(), {
+            outbreakId,
+            fixedSelectOptions: outbreak ? outbreakSelectOptions : undefined,
+        }),
+        [completeDataset, outbreakId, outbreak, outbreakSelectOptions],
+    )
 
     // Define filters using useMemo to pass in the fixedSelectOptions
     // This ensures calculations are completed before rendering

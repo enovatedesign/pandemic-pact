@@ -32,6 +32,7 @@ export default function BarListRow({ dataIndex }: Props) {
         maxTotalNumberOfGrants,
         maxAmountCommitted,
         isAnimationActive,
+        countLabel,
     } = useContext(BarListContext)
 
     const datum = data[dataIndex]
@@ -57,6 +58,42 @@ export default function BarListRow({ dataIndex }: Props) {
         tooltipRef?.current?.close()
     }
     
+    if (countLabel) {
+        return (
+            <>
+                <div className="col-span-3">
+                    <ResponsiveContainer width="100%" height={20}>
+                        <RechartBarChart
+                            data={[datum]}
+                            layout="vertical"
+                            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                            onMouseEnter={(nextState, event) => onChartMouseEnterOrMove(nextState, event)}
+                            onMouseMove={(nextState, event) => onChartMouseEnterOrMove(nextState, event)}
+                            onMouseLeave={onChartMouseLeave}
+                        >
+                            <XAxis type="number" hide={true} domain={[0, maxTotalNumberOfGrants]} />
+
+                            <YAxis type="category" dataKey={'Category Label'} axisLine={false} tickLine={false} hide={true} />
+
+                            <Bar
+                                isAnimationActive={isAnimationActive}
+                                dataKey="Total Awards"
+                                name={countLabel}
+                                fill={brightColours[datum['Category Value']]}
+                                background={{ fill: '#eee' }}
+                                shape={barShapeKeepingBackground}
+                            />
+                        </RechartBarChart>
+                    </ResponsiveContainer>
+                </div>
+
+                <div className="self-center pl-2 col-span-1 justify-self-end">
+                    <p className="total-grants-number text-xs text-gray-600">{datum['Total Awards']}</p>
+                </div>
+            </>
+        )
+    }
+
     return (
         <>
             <div className="col-span-3 md:col-span-1">

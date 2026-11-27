@@ -16,7 +16,7 @@ import GrantsByWHOMpoxRoadmap from '../../components/GrantsByWHOMpoxRoadmap'
 import EbolaResearchPrioritiesCard from '../../components/EbolaResearchPrioritiesCard'
 import { TooltipContext, sharedTooltipStyle } from '../../helpers/tooltip'
 import { DiseaseLabel } from '../../helpers/types'
-import { EBOLA_BVD_OUTBREAK_ID } from '../../hooks/useGrantsDataset'
+import { EBOLA_BVD_OUTBREAK_ID } from '../../helpers/outbreaks'
 
 interface Props {
     outbreak?: boolean

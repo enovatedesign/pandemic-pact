@@ -65,6 +65,7 @@ function OutbreakPageClientComponent({
     const trials = useClinicalTrialsDataset({
         enabled: showClinicalTrials,
         outbreak: true,
+        outbreakId,
     })
 
     // Read from the URL once, so a reload or a shared URL opens on the same tab.
@@ -138,7 +139,7 @@ function OutbreakPageClientComponent({
     const visualisations = useMemo(
         () =>
             renderedDataset === 'clinical-trials' ? (
-                <ClinicalTrialsVisualisations />
+                <ClinicalTrialsVisualisations outbreakId={outbreakId} />
             ) : (
                 <GrantsVisualisations
                     outbreak={true}
@@ -172,7 +173,7 @@ function OutbreakPageClientComponent({
                 >
                     {renderedDataset === 'clinical-trials' ? (
                         <ScrollJumpBar
-                            items={clinicalTrialsJumpCards(true)}
+                            items={clinicalTrialsJumpCards(true, outbreakId)}
                             actions={showClinicalTrials && switchDatasetLink}
                         />
                     ) : (
@@ -208,7 +209,7 @@ function OutbreakPageClientComponent({
 
                             {dataset === 'clinical-trials' ? (
                                 <JumpCards
-                                    items={clinicalTrialsJumpCards(true)}
+                                    items={clinicalTrialsJumpCards(true, outbreakId)}
                                     gridClassName="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
                                 />
                             ) : (

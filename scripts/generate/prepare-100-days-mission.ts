@@ -4,7 +4,7 @@ import { pick, uniq } from "lodash"
 import { printWrittenFileStats, title } from "../helpers/log"
 import readLargeJson from "../helpers/read-large-json"
 import { RawGrant } from "../types/generate"
-import { convertCheckBoxFieldToArray, convertRawGrantKeyToValuesArray, convertSourceKeysToOurKeys } from '../helpers/key-mapping'
+import { convertCheckBoxFieldToArray, convertRawGrantKeyToValuesArray, convertSourceKeysToOurKeys, splitMultiValueCell } from '../helpers/key-mapping'
 
 /**
  * Predicate for the 100 Days Mission subset. Exported so prepareGrants can
@@ -40,8 +40,8 @@ export default async function prepare100DaysMission(rawGrants?: RawGrant[]) {
             ]),
         )
         
-        const researchCat = grant['main_research_priority_area_number_new'].split(', ')
-        const researchSubCat = grant['main_research_sub_priority_number_new'].split(', ')
+        const researchCat = splitMultiValueCell(grant['main_research_priority_area_number_new'])
+        const researchSubCat = splitMultiValueCell(grant['main_research_sub_priority_number_new'])
 
         const Pathogens = convertRawGrantKeyToValuesArray(grant, '_pathogen__') 
         const Diseases = convertRawGrantKeyToValuesArray(grant, '_diseases__')
@@ -57,11 +57,9 @@ export default async function prepare100DaysMission(rawGrants?: RawGrant[]) {
                 // Added for standard visualise page clinical trials visualisation
                 main_research_priority_area_number_new: researchCat,
                 main_research_sub_priority_number_new: researchSubCat,
+                secondary_research_priority_area_number_new: splitMultiValueCell(grant['secondary_research_priority_area_number_new']),
+                secondary_research_sub_priority_number_new: splitMultiValueCell(grant['secondary_research_sub_priority_number_new']),
                 study_type_main: grant['study_type_main'],
-
-                // A yesno field, so unlike the theme/sub checkboxes below it is
-                // not in checkBoxFieldValues and has to be carried by hand.
-                diagnostics_categorisation: grant['diagnostics_categorisation'],
 
                 rurality: grant['rurality'],
 
@@ -88,11 +86,10 @@ export default async function prepare100DaysMission(rawGrants?: RawGrant[]) {
             ...baseKeysToInclude,
             'Tags',
             'ClinicalTrial',
-            'DiagnosticsCategorisation',
-            'DiagnosticsThemeCategory',
-            'DiagnosticsD1Sub',
             'ResearchCat',
             'ResearchSubcat',
+            'SecondaryResearchCat',
+            'SecondaryResearchSubcat',
             'AgeGroups',
             'VulnerablePopulations',
             'Rurality', 

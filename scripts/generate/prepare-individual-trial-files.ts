@@ -4,6 +4,7 @@ import zlib from 'zlib'
 import { SelectOptions } from '../types/generate'
 import { title, info, error } from '../helpers/log'
 import { labelForCode } from '../../app/helpers/sentinel-codes'
+import { unlistedResearchCategoryLabel } from '../../app/helpers/research-categories'
 import { uploadTrials } from '../helpers/upload-trials'
 import datasets, { DatasetConfig } from '../config/datasets'
 
@@ -113,7 +114,7 @@ function getLabelFromSelectOptionValue(
 
     const option = options.find(option => option.value === value)
 
-    return labelForCode(value, option?.label)
+    return labelForCode(value, option?.label ?? unlistedResearchCategoryLabel(key, value))
 }
 
 // Allow running this file directly off the existing dist artefacts (no Figshare

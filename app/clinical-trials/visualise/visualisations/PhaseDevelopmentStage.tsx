@@ -19,6 +19,8 @@ import { useSelectOptions } from './useSelectOptions'
 import { labelForCode } from '../../../helpers/sentinel-codes'
 import {
     InterventionPathway,
+    diagnosticsStageBuckets,
+    matchesDiagnosticsStage,
     pathwayInterventionCode,
     trialPhaseCodes,
 } from '../../../helpers/clinical-trial-phases'
@@ -38,22 +40,12 @@ const PHASE_BUCKETS: { label: string; codes: string[] }[] = [
     { label: 'Unspecified', codes: trialPhaseCodes.unspecified },
 ]
 
-// D1 sub-category codes are case-sensitive matches against the resolved
-// dictionary values, which are upper-case for the theme and lower-case for the
-// sub-category. Codes 'f'/'g' (manufacturing, infrastructure) are deliberately
-// absent: they are D1 activities, not development stages, so they have no
-// position on this axis.
-const DIAGNOSTIC_THEME_CODE = 'D1'
+// Same stage codes as the awards charts, under this chart's own axis wording.
+const DIAGNOSTIC_STAGE_LABELS = ['Early Stage', 'Intermediate', 'Late Stage', 'Post-Market', 'Unspecified stage']
 
-const DIAGNOSTIC_STAGES: { label: string; codes: string[] }[] = [
-    { label: 'Early Stage', codes: ['a'] },
-    { label: 'Intermediate', codes: ['b'] },
-    { label: 'Late Stage', codes: ['c'] },
-    { label: 'Post-Market', codes: ['d'] },
-    // '-99' is the dictionary's own "Unspecified"; 'e' is the stage-specific
-    // "Unspecified stage". Both mean the same thing here.
-    { label: 'Unspecified stage', codes: ['e', '-99'] },
-]
+const DIAGNOSTIC_STAGES: { label: string; codes: string[] }[] = diagnosticsStageBuckets.map(
+    ({ codes }, index) => ({ label: DIAGNOSTIC_STAGE_LABELS[index], codes }),
+)
 
 // Recruitment status -> brand colour, using the same brand sequence as the other
 // categorical visualisations. The sentinel status (Unspecified) gets a distinct
@@ -80,15 +72,7 @@ const bucketsFor = (pathway: InterventionPathway) =>
 /** Whether a trial belongs in one of a bucket's x-axis categories. */
 function matchesBucket(trial: any, pathway: InterventionPathway, codes: string[]) {
     if (pathway === 'diagnostics') {
-        if (trial.DiagnosticsCategorisation !== '1') return false
-        if (
-            !(trial.DiagnosticsThemeCategory ?? []).includes(DIAGNOSTIC_THEME_CODE)
-        ) {
-            return false
-        }
-        return (trial.DiagnosticsD1Sub ?? []).some((s: string) =>
-            codes.includes(s),
-        )
+        return matchesDiagnosticsStage(trial, codes)
     }
     return (trial.Phase ?? []).some((p: string) => codes.includes(p))
 }

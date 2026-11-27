@@ -29,13 +29,13 @@ export const keyMapping: { [key: string]: string } = {
     study_type_main: 'StudyType',
     clinical_trial: 'ClinicalTrial',
 
-    // Diagnostics research carries no clinical trial phase, so the clinical
-    // research visualisations place it on their axis by D1 development stage
-    // instead. Names match the clinical-trials (ICTRP) mapping so the two
-    // datasets stay symmetrical.
-    diagnostics_categorisation: 'DiagnosticsCategorisation',
-    diagnostics_theme_category: 'DiagnosticsThemeCategory', // ___d1 .. ___d4
-    diagnostics_d1_sub: 'DiagnosticsD1Sub', // ___a .. ___g
+    // Detail groups shown for diagnostics research (research category 13). Its
+    // development stage is the 13a-13e subcategory, not one of these. Names match
+    // the clinical-trials (ICTRP) mapping so the two datasets stay symmetrical.
+    diagnostics_theme_category: 'DiagnosticsThemeCategory', // ___d1 .. ___d3
+    diagnostics_d1_sub: 'DiagnosticsD1Sub', // technology class
+    diagnostics_d2_sub: 'DiagnosticsD2Sub', // use setting
+    diagnostics_d3_sub: 'DiagnosticsD3Sub', // surveillance and monitoring
     families: 'Families',
     funder_name: 'FundingOrgName',
     funder_country: 'FunderCountry',
@@ -47,6 +47,8 @@ export const keyMapping: { [key: string]: string } = {
     research_location_country_iso: 'ResearchLocationCountry',
     main_research_priority_area_number_new: 'ResearchCat',
     main_research_sub_priority_number_new: 'ResearchSubcat',
+    secondary_research_priority_area_number_new: 'SecondaryResearchCat',
+    secondary_research_sub_priority_number_new: 'SecondaryResearchSubcat',
     mpox_research_priority: 'GlobalMpoxResearchPriorities',
     priority_statements_regional: 'GlobalMpoxResearchSubPriorities',
     priority_statements_who_immediate_parent: 'WHOMpoxResearchPriorities',
@@ -56,6 +58,7 @@ export const keyMapping: { [key: string]: string } = {
     ebola_priorities: 'EbolaResearchPriorities',
     ebola_priority_simplified: 'EbolaResearchSubPriorities',
     bvd_research_award: 'BvdResearchAward',
+    ebola_bvd_priorities: 'EbolaBvdPriorities',
     influenza_a: 'InfluenzaA',
     influenza_h1: 'InfluenzaH1',
     influenza_h2: 'InfluenzaH2',
@@ -372,18 +375,61 @@ export const extractCheckboxAndPrefixFields = (
     return { checkBoxFieldValues, prefixValues }
 }
 
+/**
+ * Counts the figures the data owners publish with each release (records,
+ * diagnostics research, Ebola Priorities roadmap) so a generate log can be
+ * reconciled against their release notes before any dashboard filter applies.
+ */
+export const createReleaseTotals = () => {
+    const totals = { records: 0, diagnostics: 0, ebolaRoadmap: 0 }
+
+    return {
+        add(raw: RawGrant) {
+            totals.records++
+
+            const broadCategories = [
+                ...splitMultiValueCell(raw.main_research_priority_area_number_new),
+                ...splitMultiValueCell(raw.secondary_research_priority_area_number_new),
+            ]
+
+            if (broadCategories.includes('13')) {
+                totals.diagnostics++
+            }
+
+            if (raw.research_and_policy_roadmaps___27 === '1') {
+                totals.ebolaRoadmap++
+            }
+        },
+        summary: (label: string) =>
+            `${label} release totals: ${totals.records} records, ${totals.diagnostics} diagnostics (category 13), ${totals.ebolaRoadmap} Ebola Priorities roadmap`,
+    }
+}
+
+export const splitMultiValueCell = (cell: unknown): string[] =>
+    String(cell ?? '')
+        .split(/[,;|]/)
+        .map(value => value.trim())
+        .filter(value => value !== '')
+
 export const convertCommaSeparatedValueFieldToArray = (
     grant: RawGrant,
     field: string,
-) => {
-    if (!grant[field]) {
-        return []
-    }
+) => splitMultiValueCell(grant[field])
 
-    return grant[field]
-        .split(',')
-        .map(value => value.trim())
-        .filter(value => value !== '')
+/**
+ * Gates the Ebola priorities on roadmap 27 and flattens the per-priority
+ * simplified checkboxes. Sub-priority codes restart at 1 under each broad
+ * priority, so they're stored as `priority.sub`. Only ticked parents are read,
+ * mirroring the REDCap branching logic.
+ */
+export const applyEbolaPriorities = (checkBoxFieldValues: { [key: string]: string[] }) => {
+    checkBoxFieldValues.ebola_priorities = (checkBoxFieldValues.research_and_policy_roadmaps ?? []).includes('27')
+        ? checkBoxFieldValues.ebola_priorities ?? []
+        : []
+
+    checkBoxFieldValues.ebola_priority_simplified = checkBoxFieldValues.ebola_priorities.flatMap(priority =>
+        (checkBoxFieldValues[`ebola_priority_${priority}_simplified`] ?? []).map(subPriority => `${priority}.${subPriority}`),
+    )
 }
 
 export const grantPolicyRoadmaps =(rawGrant: any) => {

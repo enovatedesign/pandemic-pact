@@ -9,6 +9,7 @@ import Switch from '../../components/Switch'
 import Button from '../../components/Button'
 import { sidebarSummaryClasses, SidebarLoadingDataset } from '../../components/SidebarSummary'
 import CMSFilterBlock from '../../components/CMS/HierarchicalFiltersBlock'
+import BvdResearchOnlySwitch from '../../components/EbolaResearchPriorities/BvdResearchOnlySwitch'
 import ClinicalTrialsCoverageInfoModal from '../ClinicalTrialsCoverageInfoModal'
 import {
     Filters,
@@ -167,6 +168,11 @@ export default function ClinicalTrialsFilterSidebar({
                 isVisualisePage={true}
                 fixedSelectOptions={fixedSelectOptions}
                 outbreak={outbreak}
+            />
+
+            <BvdResearchOnlySwitch
+                selectedFilters={selectedFilters}
+                setSelectedFilters={setSelectedFilters}
             />
 
             {standardFilters.map(renderFilter)}

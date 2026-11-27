@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from '@heroicons/react/solid'
 
 import KeyFacts, { type Fact } from '@/app/components/KeyFacts'
+import { diagnosticsAndEbolaFacts } from '@/app/helpers/record-facts'
 
 export default function GrantKeyFacts({ grant }: { grant: any }) {
     const startYear = grant.GrantStartYear
@@ -83,6 +84,8 @@ export default function GrantKeyFacts({ grant }: { grant: any }) {
             metric: grant.GlobalMpoxResearchSubPriorities,
         })
     }
+
+    subHeadings.push(...diagnosticsAndEbolaFacts(grant))
 
     return (
         <KeyFacts

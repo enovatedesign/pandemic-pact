@@ -10,12 +10,13 @@ import {
     filterRecords,
     Filters,
     FixedSelectOptionContext,
-    scopeToFixedHierarchy,
 } from '../helpers/filters'
+import { scopeToOutbreakPage } from '../helpers/outbreaks'
 
 interface Options {
     enabled?: boolean
     outbreak?: boolean
+    outbreakId?: string
 }
 
 /**
@@ -26,6 +27,7 @@ interface Options {
 export default function useClinicalTrialsDataset({
     enabled = true,
     outbreak = false,
+    outbreakId,
 }: Options = {}) {
     const [completeDataset, setCompleteDataset] = useState<any[]>([])
     const [loadingDataset, setLoadingDataset] = useState(true)
@@ -52,25 +54,25 @@ export default function useClinicalTrialsDataset({
             .catch(error => console.error(error))
     }, [enabled])
 
+    // On an outbreak page the outbreak and its pinned hierarchy are the page's
+    // scope, not a user filter, so "total" means the trials inside that scope.
+    const pageDataset = useMemo(
+        () => scopeToOutbreakPage(completeDataset, availableClinicalTrialsFilters(), {
+            outbreakId,
+            fixedSelectOptions,
+        }),
+        [completeDataset, outbreakId, fixedSelectOptions],
+    )
+
     const globallyFilteredDataset = useMemo(() => {
-        let filtered = filterRecords(completeDataset, selectedFilters, fixedSelectOptions)
+        let filtered = filterRecords(pageDataset, selectedFilters, fixedSelectOptions)
 
         if (excludeLinkedTrials) {
             filtered = filtered.filter((trial: any) => !trial.LinkedTrial)
         }
 
         return filtered
-    }, [completeDataset, selectedFilters, fixedSelectOptions, excludeLinkedTrials])
-
-    // On an outbreak page the pinned hierarchy is the page's scope, not a user
-    // filter, so "total" means the trials inside that scope.
-    const pageDataset = useMemo(
-        () =>
-            fixedSelectOptions
-                ? scopeToFixedHierarchy(completeDataset, availableClinicalTrialsFilters(), fixedSelectOptions)
-                : completeDataset,
-        [completeDataset, fixedSelectOptions],
-    )
+    }, [pageDataset, selectedFilters, fixedSelectOptions, excludeLinkedTrials])
 
     const sidebar = useMemo(
         () => ({

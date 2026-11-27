@@ -27,7 +27,7 @@ export const researchCategoryColours: Colours = {
     '10': brandColours.green['700'],
     '11': brandColours.orange['700'],
     '12': brandColours.grey['700'],
-    '13': brandColours.teal['700'],
+    '13': brandColours.red['700'],
 }
 
 export const researchCategoryDimColours: Colours = {
@@ -43,7 +43,7 @@ export const researchCategoryDimColours: Colours = {
     '10': brandColours.green['600'],
     '11': brandColours.orange['600'],
     '12': brandColours.grey['600'],
-    '13': brandColours.teal['600'],
+    '13': brandColours.red['600'],
 }
 
 export const allResearchCategoriesColour = brandColours.blue['DEFAULT']
@@ -54,7 +54,6 @@ export const researchSubCategoryColours: Colours = {
     '1c': brandColours.green['500'],
     '1d': brandColours.orange['500'],
     '1e': brandColours.grey['400'],
-    '1f': brandColours.red['500'],
     '2a': brandColours.blue['400'],
     '2b': brandColours.teal['500'],
     '2c': brandColours.green['500'],
@@ -119,6 +118,15 @@ export const researchSubCategoryColours: Colours = {
     '12b': brandColours.teal['500'],
     '12c': brandColours.green['500'],
     '12d': brandColours.orange['500'],
+    '13a': brandColours.blue['400'],
+    '13b': brandColours.teal['500'],
+    '13c': brandColours.green['500'],
+    '13d': brandColours.orange['500'],
+    '13e': brandColours.grey['400'],
+    '13f': brandColours.red['500'],
+    '13g': brandColours.yellow['600'],
+    '13y': brandColours.blue['700'],
+    '13z': brandColours.teal['700'],
 }
 
 export const researchSubCategoryDimColours: Colours = {
@@ -127,7 +135,6 @@ export const researchSubCategoryDimColours: Colours = {
     '1c': brandColours.green['400'],
     '1d': brandColours.orange['400'],
     '1e': brandColours.grey['300'],
-    '1f': brandColours.red['400'],
     '2a': brandColours.blue['300'],
     '2b': brandColours.teal['400'],
     '2c': brandColours.green['400'],
@@ -192,6 +199,15 @@ export const researchSubCategoryDimColours: Colours = {
     '12b': brandColours.teal['400'],
     '12c': brandColours.green['400'],
     '12d': brandColours.orange['400'],
+    '13a': brandColours.blue['300'],
+    '13b': brandColours.teal['400'],
+    '13c': brandColours.green['400'],
+    '13d': brandColours.orange['400'],
+    '13e': brandColours.grey['300'],
+    '13f': brandColours.red['400'],
+    '13g': brandColours.yellow['400'],
+    '13y': brandColours.blue['600'],
+    '13z': brandColours.teal['600'],
 }
 
 export const diseaseColours: Colours = {

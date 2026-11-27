@@ -1,10 +1,11 @@
 import { JumpCardItem } from '../../visualise/components/types'
+import { EBOLA_BVD_OUTBREAK_ID } from '../../helpers/outbreaks'
 
 /**
  * Jump-card / scroll-bar items for the clinical-trials visualisations. The `url`
  * anchors match the `id` set on each VisualisationCard down the page.
  */
-export const clinicalTrialsJumpCards = (outbreak = false): JumpCardItem[] => [
+export const clinicalTrialsJumpCards = (outbreak = false, outbreakId?: string): JumpCardItem[] => [
     {
         title: 'Geographical distribution',
         summary:
@@ -53,4 +54,20 @@ export const clinicalTrialsJumpCards = (outbreak = false): JumpCardItem[] => [
             height: 480,
         },
     },
+    ...(outbreakId === EBOLA_BVD_OUTBREAK_ID
+        ? [
+            {
+                title: 'Research & Policy Roadmaps',
+                summary:
+                    'Alignment of Ebola clinical research registrations to outbreak specific research priorities.',
+                url: '#ct-ebola-research-priorities',
+                image: {
+                    url: '/images/visualisation-cards/outbreak-road-maps.svg',
+                    altText: 'Illustration of a road with central road markings going into the distance',
+                    width: 300,
+                    height: 300,
+                },
+            },
+        ]
+        : []),
 ]
