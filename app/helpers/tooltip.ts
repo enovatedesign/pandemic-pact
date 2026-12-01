@@ -22,3 +22,30 @@ export const rechartBaseTooltipProps = {
 }
 
 export const sharedTooltipStyle = { zIndex: 60 }
+
+export interface TooltipSeries {
+    dataKey: string
+    color?: string
+    name?: string
+}
+
+/**
+ * Recharts 3 stopped passing `activePayload` to a chart's mouse handlers, so a
+ * handler that opens the shared tooltip has to rebuild it from the chart's own
+ * data and bars. Returns undefined when the pointer is not over a data row.
+ */
+export const activePayloadFor = (nextState: any, data: any[], series: TooltipSeries[]) => {
+    const row = data[Number(nextState?.activeTooltipIndex)]
+
+    if (!nextState?.isTooltipActive || !row) {
+        return undefined
+    }
+
+    return series.map(({ dataKey, color, name }) => ({
+        dataKey,
+        name: name ?? dataKey,
+        value: row[dataKey],
+        color,
+        payload: row,
+    }))
+}

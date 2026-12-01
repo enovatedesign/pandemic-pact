@@ -1,6 +1,6 @@
 import TooltipContent from '@/app/components/TooltipContent'
 import { researchAreaByClinicalTrialPhaseColours } from '@/app/helpers/colours'
-import { TooltipContext } from '@/app/helpers/tooltip'
+import { TooltipContext, activePayloadFor } from '@/app/helpers/tooltip'
 import { dollarValueFormatter } from '@/app/helpers/value-formatters'
 import { useContext, MouseEvent, Fragment } from 'react'
 import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar } from 'recharts'
@@ -31,13 +31,22 @@ const ClinicalTrialsStackedBars = ({
         event: MouseEvent<SVGGraphicsElement>,
         formatToDollar: boolean = false
     ) => {
-        if (nextState?.activePayload) {
+        const activePayload = activePayloadFor(
+            nextState,
+            chartDataArray,
+            [keyWithHighestValue, ...remainingBarsList].map(dataKey => ({
+                dataKey,
+                color: researchAreaByClinicalTrialPhaseColours[dataKey as keyof typeof researchAreaByClinicalTrialPhaseColours],
+            })),
+        )
+
+        if (activePayload) {
             tooltipRef?.current?.open({
                 position: {
                     x: event.clientX,
                     y: event.clientY,
                 },
-                content: <ClinicalTrialsResearchAreasTooltipContent nextState={nextState} formatToDollar={formatToDollar}/>,
+                content: <ClinicalTrialsResearchAreasTooltipContent nextState={{ activePayload }} formatToDollar={formatToDollar}/>,
             })
         } else {
             onChartMouseLeave()

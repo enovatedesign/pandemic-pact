@@ -12,7 +12,7 @@ const withFreeText = (labels: string[] = [], freeText?: string) =>
  * branching already restricts each detail group to records whose parent choice
  * is selected, so a populated group is shown as delivered.
  */
-export function diagnosticsAndEbolaFacts(record: any): Fact[] {
+export function diagnosticsAndEbolaFacts(record: any, { blankBvdLabel }: { blankBvdLabel?: string } = {}): Fact[] {
     const facts: Fact[] = []
 
     const add = (text: string, metric?: string | string[]) => {
@@ -28,9 +28,10 @@ export function diagnosticsAndEbolaFacts(record: any): Fact[] {
     add('Ebola Research Priorities', record.EbolaResearchPriorities)
     add('Ebola Research Sub Priorities', record.EbolaResearchSubPriorities)
 
-    // A blank BVD answer is "no recorded response", which is left off the page
-    // rather than shown against every non-Ebola record; an explicit No is kept.
-    add('BVD Research', yesNoLabels[record.BvdResearchAward])
+    // A blank BVD answer means BVD does not apply to the record, which is not
+    // the same as an explicit No (assessed and ruled out). Pages that display
+    // the blank pass its label; otherwise the fact is left off.
+    add('BVD Research', yesNoLabels[record.BvdResearchAward] ?? blankBvdLabel)
 
     if (record.BvdResearchAward === '1') {
         add('Ebola BVD Priorities Unspecified', yesNoLabels[record.EbolaBvdPriorities])

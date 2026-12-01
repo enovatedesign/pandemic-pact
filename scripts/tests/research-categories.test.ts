@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyEbolaPriorities, splitMultiValueCell } from '../helpers/key-mapping'
+import { applyEbolaPriorities, splitMultiValueCell, splitResearchSubCategoryCell } from '../helpers/key-mapping'
 import {
     diagnosticsStageBuckets,
     isDiagnosticsRecord,
@@ -12,6 +12,11 @@ test('splits multi-value cells on commas, semicolons and pipes', () => {
     assert.deepEqual(splitMultiValueCell('1, 13;4 | 7'), ['1', '13', '4', '7'])
     assert.deepEqual(splitMultiValueCell(''), [])
     assert.deepEqual(splitMultiValueCell(undefined), [])
+})
+
+test('subcategory codes are lower-cased to match the lookup', () => {
+    assert.deepEqual(splitResearchSubCategoryCell('4C, 13a'), ['4c', '13a'])
+    assert.deepEqual(splitResearchSubCategoryCell('N/A'), ['N/A'])
 })
 
 test('diagnostics is category 13 in either slot', () => {

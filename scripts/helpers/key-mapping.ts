@@ -411,10 +411,22 @@ export const splitMultiValueCell = (cell: unknown): string[] =>
         .map(value => value.trim())
         .filter(value => value !== '')
 
+const researchSubCategoryFields = [
+    'main_research_sub_priority_number_new',
+    'secondary_research_sub_priority_number_new',
+]
+
+/** The lookup's subcategory codes are lower case; REDCap free text sometimes is not (`4C`). */
+export const splitResearchSubCategoryCell = (cell: unknown): string[] =>
+    splitMultiValueCell(cell).map(code => (/^\d+[A-Za-z]$/.test(code) ? code.toLowerCase() : code))
+
 export const convertCommaSeparatedValueFieldToArray = (
     grant: RawGrant,
     field: string,
-) => splitMultiValueCell(grant[field])
+) =>
+    researchSubCategoryFields.includes(field)
+        ? splitResearchSubCategoryCell(grant[field])
+        : splitMultiValueCell(grant[field])
 
 /**
  * Gates the Ebola priorities on roadmap 27 and flattens the per-priority

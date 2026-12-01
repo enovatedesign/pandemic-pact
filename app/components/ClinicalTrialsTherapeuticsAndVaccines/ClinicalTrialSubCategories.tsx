@@ -5,7 +5,7 @@ import { getColoursByField, isChartDataUnavailable } from "@/app/helpers/bar-lis
 import { sharedAxisLabel } from "@/app/helpers/clinical-trial-phases"
 import { Colours } from "@/app/helpers/colours"
 import { dollarValueFormatter } from "@/app/helpers/value-formatters"
-import { TooltipContext } from "@/app/helpers/tooltip"
+import { TooltipContext, TooltipSeries, activePayloadFor } from "@/app/helpers/tooltip"
 import { clinicalTrialSubCategoriesFallbackData } from "../NoData/visualisationFallbackData"
 
 import BarListRowHeading from "../BarList/BarListRowHeading"
@@ -34,15 +34,19 @@ const ClinicalTrialSubCategories = ({ subCategories }: ClinicalTrialSubCategorie
     const onChartMouseEnterOrMove = (
         nextState: any,
         event: any,
+        datum: any,
+        series: TooltipSeries[],
         formatToDollar: boolean = false
     ) => {
-        if (nextState?.activePayload) {
+        const activePayload = activePayloadFor(nextState, [datum], series)
+
+        if (activePayload) {
             tooltipRef?.current?.open({
                 position: {
                     x: event.clientX,
                     y: event.clientY,
                 },
-                content: <BarListRowTooltipContent nextState={nextState} formatToDollar={formatToDollar} />,
+                content: <BarListRowTooltipContent nextState={{ activePayload }} formatToDollar={formatToDollar} />,
             })
         } else {
             onChartMouseLeave()
@@ -95,10 +99,16 @@ const ClinicalTrialSubCategories = ({ subCategories }: ClinicalTrialSubCategorie
                                                         left: 0,
                                                     }}
                                                     onMouseEnter={(nextState, event) =>
-                                                        onChartMouseEnterOrMove(nextState, event)
+                                                        onChartMouseEnterOrMove(nextState, event, datum, [
+                                                            { dataKey: 'Awards With Known Financial Commitments', color: rowColour(brightColours, datum) },
+                                                            { dataKey: 'Awards With Unspecified Financial Commitments', color: rowColour(dimColours, datum) },
+                                                        ])
                                                     }
                                                     onMouseMove={(nextState, event) =>
-                                                        onChartMouseEnterOrMove(nextState, event)
+                                                        onChartMouseEnterOrMove(nextState, event, datum, [
+                                                            { dataKey: 'Awards With Known Financial Commitments', color: rowColour(brightColours, datum) },
+                                                            { dataKey: 'Awards With Unspecified Financial Commitments', color: rowColour(dimColours, datum) },
+                                                        ])
                                                     }
                                                     onMouseLeave={onChartMouseLeave}
                                                 >
@@ -187,10 +197,10 @@ const ClinicalTrialSubCategories = ({ subCategories }: ClinicalTrialSubCategorie
                                                         left: 0,
                                                     }}
                                                     onMouseEnter={(nextState, event) =>
-                                                        onChartMouseEnterOrMove(nextState, event, true)
+                                                        onChartMouseEnterOrMove(nextState, event, datum, [{ dataKey: 'Known Financial Commitments (USD)', color: rowColour(brightColours, datum) }], true)
                                                     }
                                                     onMouseMove={(nextState, event) =>
-                                                        onChartMouseEnterOrMove(nextState, event, true)
+                                                        onChartMouseEnterOrMove(nextState, event, datum, [{ dataKey: 'Known Financial Commitments (USD)', color: rowColour(brightColours, datum) }], true)
                                                     }
                                                     onMouseLeave={onChartMouseLeave}
                                                 >

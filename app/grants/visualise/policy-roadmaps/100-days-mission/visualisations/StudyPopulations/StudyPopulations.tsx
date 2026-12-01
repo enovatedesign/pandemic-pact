@@ -4,7 +4,7 @@ import { sumBy, uniq } from "lodash"
 import selectOptions from "@/data/dist/select-options.json"
 
 import { GlobalFilterContext } from "@/app/helpers/filters"
-import { TooltipContext } from "@/app/helpers/tooltip"
+import { TooltipContext, TooltipSeries, activePayloadFor } from "@/app/helpers/tooltip"
 
 import VisualisationCard from "@/app/components/VisualisationCard"
 import TooltipContent from "@/app/components/TooltipContent"
@@ -77,15 +77,19 @@ const StudyPopulations = () => {
 
     const onChartMouseEnterOrMove = (
         nextState: any,
-        event: MouseEvent<SVGGraphicsElement>
+        event: MouseEvent<SVGGraphicsElement>,
+        datum: any,
+        series: TooltipSeries[],
     ) => {
-        if (nextState?.activePayload) {
+        const activePayload = activePayloadFor(nextState, [datum], series)
+
+        if (activePayload) {
             tooltipRef?.current?.open({
                 position: {
                     x: event.clientX,
                     y: event.clientY,
                 },
-                content: <BarsTooltipContent nextState={nextState} />,
+                content: <BarsTooltipContent nextState={{ activePayload }} />,
             })
         } else {
             onChartMouseLeave()

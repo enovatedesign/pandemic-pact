@@ -10,7 +10,7 @@ import {
 } from 'recharts'
 
 import { dollarValueFormatter } from '../../helpers/value-formatters'
-import { TooltipContext } from '../../helpers/tooltip'
+import { TooltipContext, TooltipSeries, activePayloadFor } from '../../helpers/tooltip'
 import { BarListContext } from '../../helpers/bar-list'
 import TooltipContent from '../TooltipContent'
 
@@ -37,17 +37,33 @@ export default function BarListRow({ dataIndex }: Props) {
 
     const datum = data[dataIndex]
     
+    const colour = (colours: typeof brightColours) => colours[datum['Category Value']]
+
+    const countSeries: TooltipSeries[] = [
+        { dataKey: 'Awards With Known Financial Commitments', color: colour(brightColours) },
+        { dataKey: 'Awards With Unspecified Financial Commitments', color: colour(dimColours) },
+    ]
+    const amountSeries: TooltipSeries[] = [
+        { dataKey: 'Known Financial Commitments (USD)', color: colour(brightColours) },
+    ]
+    const countOnlySeries: TooltipSeries[] = [
+        { dataKey: 'Total Awards', name: countLabel, color: colour(brightColours) },
+    ]
+
     const onChartMouseEnterOrMove = (
         nextState: any,
-        event: MouseEvent<SVGGraphicsElement>
+        event: MouseEvent<SVGGraphicsElement>,
+        series: TooltipSeries[],
     ) => {
-        if (nextState?.activePayload) {
+        const activePayload = activePayloadFor(nextState, [datum], series)
+
+        if (activePayload) {
             tooltipRef?.current?.open({
                 position: {
                     x: event.clientX,
                     y: event.clientY,
                 },
-                content: <BarListRowTooltipContent nextState={nextState} />,
+                content: <BarListRowTooltipContent nextState={{ activePayload }} />,
             })
         } else {
             onChartMouseLeave()
@@ -67,8 +83,8 @@ export default function BarListRow({ dataIndex }: Props) {
                             data={[datum]}
                             layout="vertical"
                             margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                            onMouseEnter={(nextState, event) => onChartMouseEnterOrMove(nextState, event)}
-                            onMouseMove={(nextState, event) => onChartMouseEnterOrMove(nextState, event)}
+                            onMouseEnter={(nextState, event) => onChartMouseEnterOrMove(nextState, event, countOnlySeries)}
+                            onMouseMove={(nextState, event) => onChartMouseEnterOrMove(nextState, event, countOnlySeries)}
                             onMouseLeave={onChartMouseLeave}
                         >
                             <XAxis type="number" hide={true} domain={[0, maxTotalNumberOfGrants]} />
@@ -108,10 +124,10 @@ export default function BarListRow({ dataIndex }: Props) {
                             left: 0,
                         }}
                         onMouseEnter={(nextState, event) =>
-                            onChartMouseEnterOrMove(nextState, event)
+                            onChartMouseEnterOrMove(nextState, event, countSeries)
                         }
                         onMouseMove={(nextState, event) =>
-                            onChartMouseEnterOrMove(nextState, event)
+                            onChartMouseEnterOrMove(nextState, event, countSeries)
                         }
                         onMouseLeave={onChartMouseLeave}
                     >
@@ -164,10 +180,10 @@ export default function BarListRow({ dataIndex }: Props) {
                             bottom: 0,
                         }}
                         onMouseEnter={(nextState, event) =>
-                            onChartMouseEnterOrMove(nextState, event)
+                            onChartMouseEnterOrMove(nextState, event, amountSeries)
                         }
                         onMouseMove={(nextState, event) =>
-                            onChartMouseEnterOrMove(nextState, event)
+                            onChartMouseEnterOrMove(nextState, event, amountSeries)
                         }
                         onMouseLeave={onChartMouseLeave}
                     >

@@ -57,9 +57,12 @@ const EbolaResearchPrioritiesCard = ({ dataset = 'grants' }: Props) => {
     const { priorities, subPriorities } = isClinicalTrials ? clinicalTrialsOptions : grantsOptions
 
     // Wording differs only in what is being counted.
-    const records = isClinicalTrials ? 'registrations' : 'awards'
+    const records = isClinicalTrials ? 'clinical research registrations' : 'awards'
     const recordsSubject = isClinicalTrials ? 'Clinical research registrations' : 'Research funding awards'
-    const Records = isClinicalTrials ? 'Registrations' : 'Awards'
+    const Records = isClinicalTrials ? 'Clinical research registrations' : 'Awards'
+
+    // Wording supplied by the data owners for the clinical trials dataset.
+    const clinicalTrialsScreening = 'Pandemic PACT receives weekly source files from the WHO International Clinical Trials Registry Platform (ICTRP). We screen the records for eligibility through our automated pipeline, followed by manual verification by the Pandemic PACT team.'
 
     const subTitle = (
         <>
@@ -73,11 +76,13 @@ const EbolaResearchPrioritiesCard = ({ dataset = 'grants' }: Props) => {
         </>
     )
 
-    const footnote = `We reviewed the 10 broad research priorities developed for the ongoing BVD outbreak by the Filovirus CORC and disaggregated each into simplified focus areas to facilitate mapping to research evidence. Mapping to some priority areas considered the full scope of Ebola research activities (where evidence from other ebolaviruses would be pertinent) whereas others focussed specifically on activities explicitly stating research involved BVD in alignment with the CORC’s framing for BVD research priorities. Priority areas are colour-coded by scope (BVD-specific research or all Ebola virus research). To view BVD ${records} mapped to the priorities, select Filter by BVD Research Only in the left panel. Note: Some ${records} may map to more than one priority area. Therefore, totals may exceed the actual counts.`
+    const footnote = `We reviewed the 10 broad research priorities developed for the ongoing BVD outbreak by the Filovirus CORC and disaggregated each into simplified focus areas to facilitate mapping to research evidence. Mapping to some priority areas considered the full scope of Ebola research activities (where evidence from other ebolaviruses would be pertinent) whereas others focussed specifically on activities explicitly stating research involved BVD in alignment with the CORC’s framing for BVD research priorities. Priority areas are colour-coded by scope (BVD-specific research or all Ebola virus research). To view BVD ${records} mapped to the priorities, select Filter by BVD Research Only in the left panel. Note: Some ${records} may map to more than one priority area. Therefore, totals may exceed the actual counts.${isClinicalTrials ? ` ${clinicalTrialsScreening}` : ''}`
 
     const methodology = [
         `${recordsSubject} were mapped to the Ebola Bundibugyo virus disease (BVD) research priorities in collaboration with the Filoviridae Collaborative Open Research Consortium (CORC). Each priority area was reviewed and disaggregated into discrete sub-areas to ensure comprehensive coverage of its defined scope. Each sub-area was subsequently mapped to one or more corresponding Pandemic PACT research categories, resulting in a data extraction framework which was validated by the Filoviridae CORC.`,
-        `Eligible ${records} were identified through automated screening using Python-based methods, followed by manual verification to ensure accuracy of inclusion and classification.`,
+        isClinicalTrials
+            ? clinicalTrialsScreening
+            : 'Eligible awards were identified through automated screening using Python-based methods, followed by manual verification to ensure accuracy of inclusion and classification.',
         `${Records} were first classified at the sub-area level and then aggregated to the corresponding main priority area. Because individual ${records} may be assigned to multiple sub-areas but are counted once within the main priority area, the sum of ${records} across sub-areas may exceed the main priority area total. Additionally, ${records} relevant to more than one main priority area are counted under each, so cumulative totals across priority areas may exceed the total number of unique ${records}.`,
     ]
 
@@ -118,7 +123,7 @@ const EbolaResearchPrioritiesCard = ({ dataset = 'grants' }: Props) => {
                 <PrioritiesAccordion
                     priorityOptions={priorities}
                     subPriorityOptions={subPriorities}
-                    countLabel={isClinicalTrials ? 'Number of Registrations' : undefined}
+                    countLabel={isClinicalTrials ? 'Number of Clinical Research Registrations' : undefined}
                 />
             </div>
         </VisualisationCard>
