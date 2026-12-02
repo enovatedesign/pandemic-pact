@@ -66,6 +66,7 @@ function OutbreakPageClientComponent({
         enabled: showClinicalTrials,
         outbreak: true,
         outbreakId,
+        totalsInfoIconText,
     })
 
     // Read from the URL once, so a reload or a shared URL opens on the same tab.

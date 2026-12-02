@@ -7,7 +7,7 @@ import { XIcon, InformationCircleIcon } from '@heroicons/react/solid'
 import MultiSelect from '../../components/MultiSelect'
 import Switch from '../../components/Switch'
 import Button from '../../components/Button'
-import { sidebarSummaryClasses, SidebarLoadingDataset } from '../../components/SidebarSummary'
+import { sidebarSummaryClasses, SidebarLoadingDataset, OutbreakTotalsInfoModal } from '../../components/SidebarSummary'
 import CMSFilterBlock from '../../components/CMS/HierarchicalFiltersBlock'
 import BvdResearchOnlySwitch from '../../components/EbolaResearchPriorities/BvdResearchOnlySwitch'
 import ClinicalTrialsCoverageInfoModal from '../ClinicalTrialsCoverageInfoModal'
@@ -31,6 +31,7 @@ interface Props {
     excludeLinkedTrials: boolean
     setExcludeLinkedTrials: (value: boolean) => void
     outbreak?: boolean
+    totalsInfoIconText?: string
 }
 
 export default function ClinicalTrialsFilterSidebar({
@@ -42,6 +43,7 @@ export default function ClinicalTrialsFilterSidebar({
     excludeLinkedTrials,
     setExcludeLinkedTrials,
     outbreak = false,
+    totalsInfoIconText,
 }: Props) {
     const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
     const fixedSelectOptions = outbreak ? outbreakSelectOptions : undefined
@@ -159,7 +161,11 @@ export default function ClinicalTrialsFilterSidebar({
                     )}
                 </p>
 
-                <ClinicalTrialsCoverageInfoModal customButtonClasses="shrink-0" />
+                {totalsInfoIconText ? (
+                    <OutbreakTotalsInfoModal text={totalsInfoIconText} />
+                ) : (
+                    <ClinicalTrialsCoverageInfoModal customButtonClasses="shrink-0" />
+                )}
             </div>
 
             <CMSFilterBlock

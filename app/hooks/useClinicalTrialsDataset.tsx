@@ -17,6 +17,7 @@ interface Options {
     enabled?: boolean
     outbreak?: boolean
     outbreakId?: string
+    totalsInfoIconText?: string
 }
 
 /**
@@ -28,6 +29,7 @@ export default function useClinicalTrialsDataset({
     enabled = true,
     outbreak = false,
     outbreakId,
+    totalsInfoIconText,
 }: Options = {}) {
     const [completeDataset, setCompleteDataset] = useState<any[]>([])
     const [loadingDataset, setLoadingDataset] = useState(true)
@@ -86,6 +88,7 @@ export default function useClinicalTrialsDataset({
                     excludeLinkedTrials={excludeLinkedTrials}
                     setExcludeLinkedTrials={setExcludeLinkedTrials}
                     outbreak={outbreak}
+                    totalsInfoIconText={totalsInfoIconText}
                 />
             ),
             closedContent: (
@@ -120,6 +123,7 @@ export default function useClinicalTrialsDataset({
             loadingDataset,
             excludeLinkedTrials,
             outbreak,
+            totalsInfoIconText,
         ],
     )
 
