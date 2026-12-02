@@ -1,3 +1,4 @@
+import InfoModal from './InfoModal'
 import LoadingSpinner from './LoadingSpinner'
 
 /** The highlighted box at the top of a filter sidebar that holds the dataset totals. */
@@ -13,5 +14,14 @@ export function SidebarLoadingDataset() {
             </span>
             <LoadingSpinner className="size-9 animate-spin shrink-0 text-primary" aria-hidden="true" />
         </span>
+    )
+}
+
+/** The red info icon an outbreak page shows beside its totals, holding the CMS's `totalsInfoIconText`. */
+export function OutbreakTotalsInfoModal({ text }: { text: string }) {
+    return (
+        <InfoModal customButtonClasses="shrink-0" iconColour="text-brand-red-500">
+            <div dangerouslySetInnerHTML={{ __html: text }} />
+        </InfoModal>
     )
 }

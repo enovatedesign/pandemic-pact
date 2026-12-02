@@ -9,10 +9,9 @@ import {
     pluralizeFilterLabel,
 } from '../helpers/filters'
 import AnimateHeight from 'react-animate-height'
-import { sidebarSummaryClasses, SidebarLoadingDataset } from './SidebarSummary'
+import { sidebarSummaryClasses, SidebarLoadingDataset, OutbreakTotalsInfoModal } from './SidebarSummary'
 import CMSFilterBlock from './CMS/HierarchicalFiltersBlock'
 import FilterBlock from './FilterBlock'
-import InfoModal from './InfoModal'
 import { PolicyRoadmapEntryTypeHandle } from '../helpers/types'
 
 interface FilterSidebarProps {
@@ -141,14 +140,7 @@ export default function FilterSidebar({
                     )}
                 </p>
 
-                {totalsInfoIconText && (
-                    <InfoModal
-                        customButtonClasses="shrink-0"
-                        iconColour="text-brand-red-500"
-                    >
-                        <div dangerouslySetInnerHTML={{ __html: totalsInfoIconText }} />
-                    </InfoModal>
-                )}
+                {totalsInfoIconText && <OutbreakTotalsInfoModal text={totalsInfoIconText} />}
             </div>
 
             {showHierarchicalFilters && (
