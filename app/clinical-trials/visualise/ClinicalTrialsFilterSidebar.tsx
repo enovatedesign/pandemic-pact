@@ -1,18 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Dialog, DialogDescription, DialogPanel, DialogTitle } from '@headlessui/react'
 import { XIcon, InformationCircleIcon } from '@heroicons/react/solid'
 
 import MultiSelect from '../../components/MultiSelect'
 import Switch from '../../components/Switch'
 import Button from '../../components/Button'
-import LoadingSpinner from '../../components/LoadingSpinner'
+import { sidebarSummaryClasses, SidebarLoadingDataset } from '../../components/SidebarSummary'
 import CMSFilterBlock from '../../components/CMS/HierarchicalFiltersBlock'
+import BvdResearchOnlySwitch from '../../components/EbolaResearchPriorities/BvdResearchOnlySwitch'
 import ClinicalTrialsCoverageInfoModal from '../ClinicalTrialsCoverageInfoModal'
 import {
     Filters,
     FilterSchema,
+    FixedSelectOptionContext,
     availableClinicalTrialsFilters,
     emptyClinicalTrialsFilters,
     pluralizeFilterLabel,
@@ -28,6 +30,7 @@ interface Props {
     loadingDataset?: boolean
     excludeLinkedTrials: boolean
     setExcludeLinkedTrials: (value: boolean) => void
+    outbreak?: boolean
 }
 
 export default function ClinicalTrialsFilterSidebar({
@@ -38,7 +41,11 @@ export default function ClinicalTrialsFilterSidebar({
     loadingDataset = false,
     excludeLinkedTrials,
     setExcludeLinkedTrials,
+    outbreak = false,
 }: Props) {
+    const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
+    const fixedSelectOptions = outbreak ? outbreakSelectOptions : undefined
+
     const [showAdvanced, setShowAdvanced] = useState(false)
     const [linkedInfoOpen, setLinkedInfoOpen] = useState(false)
 
@@ -122,15 +129,10 @@ export default function ClinicalTrialsFilterSidebar({
 
     return (
         <div className="flex flex-col items-start justify-start gap-y-4">
-            <div className="text-white w-full p-4 rounded-xl bg-gradient-to-l from-primary/20 shadow-[inset_0_0_10px_rgba(98,213,209,0.25)] flex justify-between items-start gap-2">
+            <div className={sidebarSummaryClasses}>
                 <p className="flex flex-col gap-1">
                     {loadingDataset ? (
-                        <>
-                            <span className="text-xs font-bold text-gray-300 uppercase">
-                                Loading Dataset
-                            </span>
-                            <LoadingSpinner className="size-9 animate-spin shrink-0 text-primary" />
-                        </>
+                        <SidebarLoadingDataset />
                     ) : globallyFilteredDataset.length < completeDataset.length ? (
                         <>
                             <span className="text-xs font-bold text-gray-300 uppercase">
@@ -164,6 +166,13 @@ export default function ClinicalTrialsFilterSidebar({
                 selectedFilters={selectedFilters}
                 setSelectedOptions={setSelectedOptions}
                 isVisualisePage={true}
+                fixedSelectOptions={fixedSelectOptions}
+                outbreak={outbreak}
+            />
+
+            <BvdResearchOnlySwitch
+                selectedFilters={selectedFilters}
+                setSelectedFilters={setSelectedFilters}
             />
 
             {standardFilters.map(renderFilter)}
@@ -188,7 +197,7 @@ export default function ClinicalTrialsFilterSidebar({
                                 size="xsmall"
                                 customClasses="flex items-center gap-1"
                                 onClick={() => {
-                                    setSelectedFilters(emptyClinicalTrialsFilters())
+                                    setSelectedFilters(emptyClinicalTrialsFilters(fixedSelectOptions))
                                     setExcludeLinkedTrials(false)
                                 }}
                             >

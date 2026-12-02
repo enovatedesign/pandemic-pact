@@ -50,15 +50,30 @@ export const clinicalTrialsColumnOrder: string[] = [
     'Outcomes',
 
     // ---- Diagnostics ------------------------------------------------------------
-    'DiagnosticsCategorisation',
+    'ResearchCat',
+    'ResearchSubcat',
+    'SecondaryResearchCat',
+    'SecondaryResearchSubcat',
     'DiagnosticsThemeCategory',
     'DiagnosticsD1Sub',
+    'OtherDiagnosticsD1Sub',
+    'DiagnosticsD2Sub',
+    'OtherDiagnosticsD2Sub',
+    'DiagnosticsD3Sub',
+    'OtherDiagnosticsD3Sub',
 
     // ---- Pathogens & diseases ---------------------------------------------------
     'Families',
     'Pathogens',
     'Diseases',
     'Strains',
+
+    // ---- Outbreaks & Ebola priorities -------------------------------------------
+    'OutbreakIds',
+    'BvdResearchAward',
+    'EbolaResearchPriorities',
+    'EbolaResearchSubPriorities',
+    'EbolaBvdPriorities',
 
     // ---- Study population -------------------------------------------------------
     'StudySubject',

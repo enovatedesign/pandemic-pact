@@ -9,6 +9,7 @@ interface Props {
     dimColours: Colours
     children: ReactNode
     isAnimationActive?: boolean | 'auto'
+    countLabel?: string
 }
 
 export default function BarList({
@@ -17,6 +18,7 @@ export default function BarList({
     dimColours,
     children,
     isAnimationActive = 'auto',
+    countLabel,
 }: Props) {
     const maxTotalNumberOfGrants = useMemo(() => {
         return Math.max(...data.map((data: any) => data['Total Awards']))
@@ -37,6 +39,21 @@ export default function BarList({
         maxTotalNumberOfGrants,
         maxAmountCommitted,
         isAnimationActive,
+        countLabel,
+    }
+
+    if (countLabel) {
+        return (
+            <BarListContext.Provider value={contextValue}>
+                <div className="w-full grid grid-cols-[minmax(0,_1fr)_auto_minmax(0,_1fr)_auto] gap-y-1">
+                    <div className="hidden col-span-4 justify-self-end md:block">
+                        <p className="text-brand-grey-500">{countLabel}</p>
+                    </div>
+
+                    {children}
+                </div>
+            </BarListContext.Provider>
+        )
     }
 
     return (

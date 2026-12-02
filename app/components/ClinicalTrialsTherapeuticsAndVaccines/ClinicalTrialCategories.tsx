@@ -7,7 +7,7 @@ import {
     Bar,
 } from 'recharts'
 
-import { TooltipContext } from '../../helpers/tooltip'
+import { TooltipContext, activePayloadFor } from '../../helpers/tooltip'
 import { categoryColours } from '@/app/helpers/colours'
 import { dollarValueFormatter } from '@/app/helpers/value-formatters'
 import { isClinicalTrialCategoryDataUnavailable } from '@/app/helpers/bar-list'
@@ -31,15 +31,27 @@ const ClinicalTrialCategories = ({
     const onChartMouseEnterOrMove = (
         nextState: any,
         event: MouseEvent<SVGGraphicsElement>,
+        row: any,
         formatToDollar: boolean = false
     ) => {
-        if (nextState?.activePayload) {
+        // Same bars, in the same order, as the stacked chart for this row.
+        const keyWithHighestValue = findKeyWithHighestValue(row)
+        const activePayload = activePayloadFor(
+            nextState,
+            [row],
+            [keyWithHighestValue, ...calculateRemainingBarsList(Object.keys(row), keyWithHighestValue)].map(dataKey => ({
+                dataKey,
+                color: categoryColours[dataKey as keyof typeof categoryColours],
+            })),
+        )
+
+        if (activePayload) {
             tooltipRef?.current?.open({
                 position: {
                     x: event.clientX,
                     y: event.clientY,
                 },
-                content: <BarListRowTooltipContent nextState={nextState} formatToDollar={formatToDollar} noChartData={noChartData} />,
+                content: <BarListRowTooltipContent nextState={{ activePayload }} formatToDollar={formatToDollar} noChartData={noChartData} />,
             })
         } else {
             onChartMouseLeave()
@@ -126,10 +138,10 @@ const ClinicalTrialCategories = ({
                                                     left: 0,
                                                 }}
                                                 onMouseEnter={(nextState, event) =>
-                                                    onChartMouseEnterOrMove(nextState, event)
+                                                    onChartMouseEnterOrMove(nextState, event, data)
                                                 }
                                                 onMouseMove={(nextState, event) =>
-                                                    onChartMouseEnterOrMove(nextState, event)
+                                                    onChartMouseEnterOrMove(nextState, event, data)
                                                 }
                                                 onMouseLeave={onChartMouseLeave}
                                             >
@@ -218,10 +230,10 @@ const ClinicalTrialCategories = ({
                                                     left: 0,
                                                 }}
                                                 onMouseEnter={(nextState, event) =>
-                                                    onChartMouseEnterOrMove(nextState, event, true)
+                                                    onChartMouseEnterOrMove(nextState, event, data, true)
                                                 }
                                                 onMouseMove={(nextState, event) =>
-                                                    onChartMouseEnterOrMove(nextState, event, true)
+                                                    onChartMouseEnterOrMove(nextState, event, data, true)
                                                 }
                                                 onMouseLeave={onChartMouseLeave}
                                             >

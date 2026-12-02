@@ -2,10 +2,15 @@ import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import AnimateHeight from 'react-animate-height'
 import { MinusIcon, PlusIcon } from '@heroicons/react/solid'
 import { GlobalFilterContext } from '../../helpers/filters'
-import { getColoursByField, isChartDataUnavailable, prepareBarListDataForCategory, BarListDatum } from '../../helpers/bar-list'
+import {
+    getColoursByField,
+    isChartDataUnavailable,
+    prepareBarListCountForCategory,
+    prepareBarListDataForCategory,
+    BarListDatum,
+} from '../../helpers/bar-list'
 import { ebolaScopeColours } from '../../helpers/colours'
 import { ImageExportContext } from '../../helpers/image-export'
-import selectOptions from '../../../data/dist/select-options.json'
 import BarList from '../BarList/BarList'
 import BarListRow from '../BarList/BarListRow'
 import BarListRowHeading from '../BarList/BarListRowHeading'
@@ -14,12 +19,15 @@ import InfoModal from '../InfoModal'
 import Button from '../Button'
 import ScopePill, { Scope } from './ScopePill'
 
-type PriorityOption = { value: string, label: string, description?: string }
-type SubPriorityOption = { value: string, label: string, parent: string, scope: Scope }
+export type PriorityOption = { value: string, label: string, description?: string }
+export type SubPriorityOption = { value: string, label: string, parent: string, scope: Scope }
 
-const priorityOptions = selectOptions.EbolaResearchPriorities as PriorityOption[]
-const subPriorityOptions = selectOptions.EbolaResearchSubPriorities as SubPriorityOption[]
-const allPriorityValues = priorityOptions.map(({ value }) => value)
+interface Props {
+    priorityOptions: PriorityOption[]
+    subPriorityOptions: SubPriorityOption[]
+    /** Set for clinical trial registrations, which have counts but no funding amounts. */
+    countLabel?: string
+}
 
 // Charts in panels that were never opened only size themselves once visible
 const waitForChartsToRender = async (container: HTMLElement | null, timeoutMs = 3000) => {
@@ -33,7 +41,7 @@ const waitForChartsToRender = async (container: HTMLElement | null, timeoutMs = 
     }
 }
 
-export default function PrioritiesAccordion() {
+export default function PrioritiesAccordion({ priorityOptions, subPriorityOptions, countLabel }: Props) {
     const { grants } = useContext(GlobalFilterContext)
     const { registerPreparer } = useContext(ImageExportContext)
 
@@ -44,10 +52,16 @@ export default function PrioritiesAccordion() {
     const containerRef = useRef<HTMLDivElement>(null)
 
     // Header rows and sub-priority rows go into one BarList so both share a bar scale
-    const [priorityData, subPriorityData] = useMemo(() => [
-        priorityOptions.map(option => prepareBarListDataForCategory(grants, option, 'EbolaResearchPriorities')),
-        subPriorityOptions.map(option => prepareBarListDataForCategory(grants, option, 'EbolaResearchSubPriorities')),
-    ], [grants])
+    const allPriorityValues = useMemo(() => priorityOptions.map(({ value }) => value), [priorityOptions])
+
+    const [priorityData, subPriorityData] = useMemo(() => {
+        const prepare = countLabel ? prepareBarListCountForCategory : prepareBarListDataForCategory
+
+        return [
+            priorityOptions.map(option => prepare(grants, option, 'EbolaResearchPriorities')),
+            subPriorityOptions.map(option => prepare(grants, option, 'EbolaResearchSubPriorities')),
+        ]
+    }, [grants, priorityOptions, subPriorityOptions, countLabel])
 
     const barListData = useMemo(() => [...priorityData, ...subPriorityData], [priorityData, subPriorityData])
     const dataIndexByValue = useMemo(
@@ -71,7 +85,7 @@ export default function PrioritiesAccordion() {
             setOpenPriorities(previouslyOpen)
             setIsExporting(false)
         }
-    }), [registerPreparer])
+    }), [registerPreparer, allPriorityValues])
 
     const { brightColours, dimColours } = getColoursByField('EbolaResearchPriorities')
 
@@ -104,6 +118,7 @@ export default function PrioritiesAccordion() {
                 brightColours={brightColours}
                 dimColours={dimColours}
                 isAnimationActive={isExporting ? false : 'auto'}
+                countLabel={countLabel}
             >
                 {priorityOptions.map(({ value, label, description }) => {
                     const isOpen = openPriorities.includes(value)

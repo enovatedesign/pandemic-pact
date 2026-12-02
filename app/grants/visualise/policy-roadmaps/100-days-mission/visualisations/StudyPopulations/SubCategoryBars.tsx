@@ -10,6 +10,7 @@ import {
 import BackToParentButton from "@/app/components/BackToParentButton"
 import { hundredDayMissionStudyPopulationColours } from "@/app/helpers/colours";
 import { data } from "autoprefixer";
+import { TooltipSeries } from '@/app/helpers/tooltip'
 
 type SubCategoryData = Record<string, { "Category Label": string; "Total Awards": number }[]>
 
@@ -17,7 +18,9 @@ interface SubCategoryBarsProps {
     subCategoryData: SubCategoryData
     onChartMouseEnterOrMove: (
         nextState: any,
-        event: MouseEvent<SVGGraphicsElement>
+        event: MouseEvent<SVGGraphicsElement>,
+        datum: any,
+        series: TooltipSeries[],
     ) => void
     onChartMouseLeave: () => void
     activeSubCategory: string | null
@@ -77,7 +80,14 @@ const SubCategoryBars = ({
                                             ) =>
                                                 onChartMouseEnterOrMove(
                                                     nextState,
-                                                    event
+                                                    event,
+                                                    dataPoint,
+                                                    [{
+                                                        dataKey: 'Total Awards',
+                                                        color: hundredDayMissionStudyPopulationColours[
+                                                            activeSubCategory as keyof typeof hundredDayMissionStudyPopulationColours
+                                                        ][categoryLabel],
+                                                    }],
                                                 )
                                             }
                                             onMouseMove={(
@@ -86,7 +96,14 @@ const SubCategoryBars = ({
                                             ) =>
                                                 onChartMouseEnterOrMove(
                                                     nextState,
-                                                    event
+                                                    event,
+                                                    dataPoint,
+                                                    [{
+                                                        dataKey: 'Total Awards',
+                                                        color: hundredDayMissionStudyPopulationColours[
+                                                            activeSubCategory as keyof typeof hundredDayMissionStudyPopulationColours
+                                                        ][categoryLabel],
+                                                    }],
                                                 )
                                             }
                                             onMouseLeave={

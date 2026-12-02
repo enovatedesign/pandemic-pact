@@ -160,7 +160,7 @@ export const grantsByResearchCategoriesFallbackData = {
     categoriesAndSubCategoriesFallback: [
         {
             "Category Value": "1",
-            "Category Label": "Pathogen: natural history, transmission and diagnostics",
+            "Category Label": "Pathogen: natural history and transmission",
             "Awards With Known Financial Commitments": 3980,
             "Awards With Unspecified Financial Commitments": 670,
             "Total Awards": 4650,
@@ -201,11 +201,11 @@ export const grantsByResearchCategoriesFallbackData = {
     ],
     allSubCategoriesFallback: [    
         {   
-            "categoryLabel": "Pathogen: natural history, transmission and diagnostics",
+            "categoryLabel": "Pathogen: natural history and transmission",
             "subCategoryData": [
                 {
                     "Category Value": "1a",
-                    "Category Label": "Diagnostics",
+                    "Category Label": "Pathogen morphology, shedding & natural history",
                     "Awards With Known Financial Commitments": 1264,
                     "Awards With Unspecified Financial Commitments": 210,
                     "Total Awards": 1474,
@@ -257,7 +257,7 @@ export const grantsByResearchCategoriesFallbackData = {
     scatterFallback: [
         {
             "Category Value": "1",
-            "Category Label": "Pathogen: natural history, transmission and diagnostics",
+            "Category Label": "Pathogen: natural history and transmission",
             "Awards With Known Financial Commitments": 3980,
             "Awards With Unspecified Financial Commitments": 670,
             "Total Awards": 4650,
@@ -899,7 +899,7 @@ export const regionalFlowOfGrantsFallback = {
 export const fundingAmountsForEachResearchCategoryOverTimeFallback = [
     {
         "year": "2020",
-        "Pathogen: natural history, transmission and diagnostics": 1466226847.2100008,
+        "Pathogen: natural history and transmission": 1466226847.2100008,
         "Animal and environmental research and research on diseases vectors": 94561772.04,
         "Epidemiological studies": 747981523.6099997,
         "Clinical characterisation and management": 1541152212.7199988,
@@ -914,7 +914,7 @@ export const fundingAmountsForEachResearchCategoryOverTimeFallback = [
     },
     {
         "year": "2021",
-        "Pathogen: natural history, transmission and diagnostics": 679992133.6599996,
+        "Pathogen: natural history and transmission": 679992133.6599996,
         "Animal and environmental research and research on diseases vectors": 87669435.48,
         "Epidemiological studies": 237453200.39000002,
         "Clinical characterisation and management": 536674360.8200003,
@@ -929,7 +929,7 @@ export const fundingAmountsForEachResearchCategoryOverTimeFallback = [
     },
     {
         "year": "2022",
-        "Pathogen: natural history, transmission and diagnostics": 237578661.0900001,
+        "Pathogen: natural history and transmission": 237578661.0900001,
         "Animal and environmental research and research on diseases vectors": 29844223.33,
         "Epidemiological studies": 97700903.69000001,
         "Clinical characterisation and management": 200030390.17000008,
@@ -944,7 +944,7 @@ export const fundingAmountsForEachResearchCategoryOverTimeFallback = [
     },
     {
         "year": "2023",
-        "Pathogen: natural history, transmission and diagnostics": 160587744.83999997,
+        "Pathogen: natural history and transmission": 160587744.83999997,
         "Animal and environmental research and research on diseases vectors": 45027615.89999999,
         "Epidemiological studies": 150367973.4,
         "Clinical characterisation and management": 52399329.95999999,
@@ -959,7 +959,7 @@ export const fundingAmountsForEachResearchCategoryOverTimeFallback = [
     },
     {
         "year": "2024",
-        "Pathogen: natural history, transmission and diagnostics": 80167008.79,
+        "Pathogen: natural history and transmission": 80167008.79,
         "Animal and environmental research and research on diseases vectors": 26296079.2,
         "Epidemiological studies": 68710094.28,
         "Clinical characterisation and management": 56883200.330000006,

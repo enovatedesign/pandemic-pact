@@ -25,9 +25,10 @@ interface Props {
      * (e.g. the intervention tab), offered alongside the full filtered export.
      */
     subsetExport?: SubsetExport
+    dataExport?: boolean
 }
 
-export default function ExportMenu({ chartSelector, imageFilename, filenameToFetch, filteredFileName, filterContext, dataKey, filterIdKey, subsetExport }: Props) {
+export default function ExportMenu({ chartSelector, imageFilename, filenameToFetch, filteredFileName, filterContext, dataKey, filterIdKey, subsetExport, dataExport = true }: Props) {
     return (
         <Menu as="div" className="relative inline-block text-left">
             <div>
@@ -57,14 +58,14 @@ export default function ExportMenu({ chartSelector, imageFilename, filenameToFet
                         imageFilename={imageFilename}
                     />
 
-                    <ExportDataMenuItem
+                    {dataExport && <ExportDataMenuItem
                         filenameToFetch={filenameToFetch}
                         filteredFileName={filteredFileName}
                         filterContext={filterContext}
                         dataKey={dataKey}
                         filterIdKey={filterIdKey}
                         className={subsetExport ? '' : 'rounded-b-md'}
-                    />
+                    />}
 
                     {subsetExport && (
                         <ExportDataMenuItem

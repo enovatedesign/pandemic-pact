@@ -1,4 +1,5 @@
 import KeyFacts, { clean, type Fact } from '@/app/components/KeyFacts'
+import { diagnosticsAndEbolaFacts } from '@/app/helpers/record-facts'
 
 export default function ClinicalTrialKeyFacts({ trial }: { trial: any }) {
     const headings: Fact[] = [
@@ -31,6 +32,7 @@ export default function ClinicalTrialKeyFacts({ trial }: { trial: any }) {
                 'We curated data on the vulnerable populations using information on special populations from the trial registration. If a trial involved participants with recognised vulnerabilities, we used this information to populate the field. If no vulnerabilities were mentioned, we coded the field as unspecified. If the trial was conducted on non-human populations, including viruses or other, we coded the field as not applicable.',
         },
         { text: 'Occupations of Interest', metric: clean(trial.OccupationalGroups) },
+        ...diagnosticsAndEbolaFacts(trial, { blankBvdLabel: 'Not applicable' }),
     ].filter(subHeading => subHeading.metric)
 
     return <KeyFacts headings={headings} subHeadings={subHeadings} />

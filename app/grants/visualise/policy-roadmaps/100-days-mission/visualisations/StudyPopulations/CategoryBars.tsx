@@ -1,6 +1,7 @@
 import { hundredDayMissionStudyPopulationColours } from "@/app/helpers/colours";
 import { Fragment, MouseEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { TooltipSeries } from '@/app/helpers/tooltip'
 
 interface CategoryBarsProps {
     categoryData: Record<string, { subCategoryData: any[]; "Total Awards": number }>
@@ -8,7 +9,9 @@ interface CategoryBarsProps {
     setActiveSubCategory: (category: string) => void
     onChartMouseEnterOrMove: (
         nextState: any,
-        event: MouseEvent<SVGGraphicsElement>
+        event: MouseEvent<SVGGraphicsElement>,
+        datum: any,
+        series: TooltipSeries[],
     ) => void
     onChartMouseLeave: () => void
 }
@@ -67,10 +70,20 @@ const CategoryBars = ({
                                         left: 0,
                                     }}
                                     onMouseEnter={(nextState, event) =>
-                                        onChartMouseEnterOrMove(nextState, event)
+                                        onChartMouseEnterOrMove(nextState, event, stackedDatum, subCategoryData.map(subCategory => ({
+                                            dataKey: subCategory["Category Label"],
+                                            color: hundredDayMissionStudyPopulationColours[
+                                                categoryLabel as keyof typeof hundredDayMissionStudyPopulationColours
+                                            ][subCategory["Category Label"]],
+                                        })))
                                     }
                                     onMouseMove={(nextState, event) =>
-                                        onChartMouseEnterOrMove(nextState, event)
+                                        onChartMouseEnterOrMove(nextState, event, stackedDatum, subCategoryData.map(subCategory => ({
+                                            dataKey: subCategory["Category Label"],
+                                            color: hundredDayMissionStudyPopulationColours[
+                                                categoryLabel as keyof typeof hundredDayMissionStudyPopulationColours
+                                            ][subCategory["Category Label"]],
+                                        })))
                                     }
                                     onMouseLeave={onChartMouseLeave}
                                 >

@@ -41,11 +41,11 @@ export const visualisationCardData = (outbreak: boolean = false, disease: string
     {
         title: 'Research Categories',
         summary: {
-            "mpox": `Charts showing ${disease} awards assigned to twelve research categories with respective subcategories.`,
-            "H5N1": `Charts showing H5N1 awards assigned to twelve research categories with respective subcategories.`,
-            "Marburg virus disease": `Charts showing ${disease} awards assigned to twelve research categories with respective subcategories.`,
-            "Ebola": `Charts showing ${disease} awards assigned to twelve research categories with respective subcategories.`,
-            "default": 'Charts showing the awards assigned to twelve research categories with respective subcategories to enable our users to compare and contrast the volume and value of awards going into different areas of research.'
+            "mpox": `Charts showing ${disease} awards assigned to thirteen research categories with respective subcategories.`,
+            "H5N1": `Charts showing H5N1 awards assigned to thirteen research categories with respective subcategories.`,
+            "Marburg virus disease": `Charts showing ${disease} awards assigned to thirteen research categories with respective subcategories.`,
+            "Ebola": `Charts showing ${disease} awards assigned to thirteen research categories with respective subcategories.`,
+            "default": 'Charts showing the awards assigned to thirteen research categories with respective subcategories to enable our users to compare and contrast the volume and value of awards going into different areas of research.'
         },
         url: {
             "mpox": '#research-categories-policy-roadmaps',

@@ -1,8 +1,8 @@
 import { BarListDatum } from '@/app/helpers/bar-list'
 import {
     clinicalTrialPhaseLabels,
+    diagnosticsStageBuckets,
     diagnosticsStageLabels,
-    isDiagnosticsD1Grant,
     matchesDiagnosticsStage,
     trialPhaseLabels,
     type DevelopmentStageKey,
@@ -33,8 +33,8 @@ const DIAGNOSTICS_RESEARCH_AREA = 'Diagnostics'
 /**
  * The rows of both views, and how each intervention reaches them.
  *
- * Diagnostics awards carry no clinical trial phase, so they are placed by D1
- * development stage instead; every other research area is placed by its
+ * Diagnostics awards carry no clinical trial phase, so they are placed by their
+ * category 13 development stage instead; every other research area is placed by its
  * ClinicalTrial codes. Codes 7 and 8 share the Unspecified row.
  *
  * `key` rather than a label because the two views word a row differently: the
@@ -45,23 +45,25 @@ const DIAGNOSTICS_RESEARCH_AREA = 'Diagnostics'
  * diagnostics rows reuse the equivalent ClinicalTrial codes and inherit the same
  * colour ramp as the other three sections.
  */
+const clinicalTrialCodesByRow: Record<DevelopmentStageKey, string[]> = {
+    phase1: ['2'],
+    phase2: ['3'],
+    phase3: ['4'],
+    phase4: ['5'],
+    unspecified: ['7', '8'],
+}
+
 const phaseRows: {
     key: DevelopmentStageKey
     categoryValue: string
     clinicalTrialCodes: string[]
     diagnosticsCodes: string[]
-}[] = [
-    { key: 'phase1', categoryValue: '2', clinicalTrialCodes: ['2'], diagnosticsCodes: ['a'] },
-    { key: 'phase2', categoryValue: '3', clinicalTrialCodes: ['3'], diagnosticsCodes: ['b'] },
-    { key: 'phase3', categoryValue: '4', clinicalTrialCodes: ['4'], diagnosticsCodes: ['c'] },
-    { key: 'phase4', categoryValue: '5', clinicalTrialCodes: ['5'], diagnosticsCodes: ['d'] },
-    {
-        key: 'unspecified',
-        categoryValue: '-99',
-        clinicalTrialCodes: ['7', '8'],
-        diagnosticsCodes: ['e', '-99'],
-    },
-]
+}[] = diagnosticsStageBuckets.map(({ key, categoryValue, codes }) => ({
+    key,
+    categoryValue,
+    clinicalTrialCodes: clinicalTrialCodesByRow[key],
+    diagnosticsCodes: codes,
+}))
 
 const emptyMetrics = (): ClinicalTrialsBarList => ({
     'Awards With Known Financial Commitments': 0,
@@ -94,9 +96,7 @@ const addMetrics = (a: ClinicalTrialsBarList, b: ClinicalTrialsBarList): Clinica
 
 /** The diagnostics awards on one row, independent of research-area tagging. */
 const diagnosticsGrantsForRow = (grants: any[], diagnosticsCodes: string[]) =>
-    grants.filter(grant =>
-        isDiagnosticsD1Grant(grant) && matchesDiagnosticsStage(grant, diagnosticsCodes),
-    )
+    grants.filter(grant => matchesDiagnosticsStage(grant, diagnosticsCodes))
 
 /**
  * One row's metrics for one research area.

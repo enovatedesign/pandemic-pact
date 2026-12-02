@@ -65,11 +65,17 @@ export const grantsNonFilterableSelectOptions = [
     // ever indexed under it, so a filter would match zero grants.
     'HundredDaysMissionStudyPopulation',
 
-    // Carried only so the clinical research visualisations can place diagnostics
-    // grants on their development-stage axis. Nobody has asked to filter on them,
-    // and offering them would add two dropdowns to the advanced search.
+    // Diagnostics detail, shown on the award page only. Nobody has asked to
+    // filter on it, and offering it would add four dropdowns to the advanced search.
     'DiagnosticsThemeCategory',
     'DiagnosticsD1Sub',
+    'DiagnosticsD2Sub',
+    'DiagnosticsD3Sub',
+
+    // Only identify diagnostics research (category 13 in either slot); the
+    // research category filters stay on the main slot.
+    'SecondaryResearchCat',
+    'SecondaryResearchSubcat',
 
     // Only drive the Ebola research priorities visualisation on the outbreak page.
     'EbolaResearchPriorities',

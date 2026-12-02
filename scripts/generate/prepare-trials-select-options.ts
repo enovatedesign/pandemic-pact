@@ -5,7 +5,11 @@ import path from 'path'
 
 import { DatasetConfig } from '../config/datasets'
 import { title, info, printWrittenFileStats } from '../helpers/log'
-import { parseSelectOptionsFromChoices } from './prepare-select-options'
+import {
+    parseSelectOptionsFromChoices,
+    parseResearchCategoriesAndSubcategories,
+    prepareEbolaPriorityOptions,
+} from './prepare-select-options'
 
 type DictRow = { [key: string]: string }
 type Option = { value: string; label: string }
@@ -64,6 +68,24 @@ export default function prepareTrialsSelectOptions(config: DatasetConfig) {
     // are keyed by our field names (e.g. main_intervention -> MainIntervention).
     const mappedOptions: { [field: string]: Option[] } = {}
     for (const [variable, options] of Object.entries(rawOptions)) {
+        const mapped = config.keyMapping[variable]
+        if (mapped) {
+            mappedOptions[mapped] = options
+        }
+    }
+
+    // Research categories come from the lookup shared with grants; the Ebola
+    // priority labels from this dataset's own dictionary.
+    const sharedOptions: { [variable: string]: Option[] } = {
+        ...Object.fromEntries(
+            parseResearchCategoriesAndSubcategories(
+                fs.readJsonSync('./data/download/research-category-mapping.json'),
+            ),
+        ),
+        ...prepareEbolaPriorityOptions(rawOptions),
+    }
+
+    for (const [variable, options] of Object.entries(sharedOptions)) {
         const mapped = config.keyMapping[variable]
         if (mapped) {
             mappedOptions[mapped] = options

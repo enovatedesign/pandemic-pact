@@ -257,6 +257,9 @@ export function availableClinicalTrialsFilters(): FilterSchema[] {
         { label: 'Vulnerable Populations', field: 'VulnerablePopulations', advanced: true, isPlural: true },
         { label: 'Occupations of Interest', field: 'OccupationalGroups', advanced: true, isPlural: true },
         { label: 'Gender', field: 'Gender', advanced: true },
+
+        // Driven by the "BVD research only" switch in the sidebar
+        { label: 'BVD Research', field: 'BvdResearchAward', isHidden: true },
     ]
 }
 
@@ -291,41 +294,42 @@ export function emptyFilters(
     fixedSelectOptions?: FixedSelectOptions,
     policyRoadmapEntryType?: PolicyRoadmapEntryTypeHandle
 ) {
-    const filters = getAvailableFilters({ policyRoadmapEntryType })
-    
-    const filtersObject = Object.fromEntries(filters.map(({ field }) => {
-        let values: string[] = []
+    return emptyFiltersForSchema(getAvailableFilters({ policyRoadmapEntryType }), fixedSelectOptions)
+}
 
-        if (fixedSelectOptions) {
-            // Retrieve the fixed values from fixedSelectOptions
-            const fixedFieldValue = fixedSelectOptions[field as keyof typeof fixedSelectOptions]?.value
-            
-            // Push the fixed disease into the values array, 
-            // this will ensure the value is present on the first page load
-            if (fixedFieldValue && fixedFieldValue !== '') {
-                values.push(fixedFieldValue)
-            }
-        }
-        
+export function emptyClinicalTrialsFilters(fixedSelectOptions?: FixedSelectOptions): Filters {
+    return emptyFiltersForSchema(availableClinicalTrialsFilters(), fixedSelectOptions)
+}
+
+// Seeds an outbreak's pinned hierarchy values so they apply on first page load,
+// before the hierarchy block has rendered and set them itself.
+function emptyFiltersForSchema(
+    schema: FilterSchema[],
+    fixedSelectOptions?: FixedSelectOptions,
+): Filters {
+    return Object.fromEntries(schema.map(({ field }) => {
+        const fixedFieldValue = fixedSelectOptions?.[field as keyof typeof fixedSelectOptions]?.value
+
         return [
             field,
             {
-                values,
+                values: fixedFieldValue ? [fixedFieldValue] : [],
                 excludeGrantsWithMultipleItems: false,
             },
         ]
     }))
-    
-    return filtersObject
 }
 
-export function emptyClinicalTrialsFilters(): Filters {
-    return Object.fromEntries(
-        availableClinicalTrialsFilters().map(({ field }) => [
-            field,
-            { values: [], excludeGrantsWithMultipleItems: false },
-        ]),
-    )
+/**
+ * The records inside an outbreak's pinned family/pathogen/disease/strain: the
+ * page's scope before any user filter, so totals count only what the page is about.
+ */
+export function scopeToFixedHierarchy(
+    records: any[],
+    schema: FilterSchema[],
+    fixedSelectOptions: FixedSelectOptions,
+) {
+    return filterRecords(records, emptyFiltersForSchema(schema, fixedSelectOptions), fixedSelectOptions)
 }
 
 /**

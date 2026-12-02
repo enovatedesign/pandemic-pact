@@ -11,6 +11,9 @@ import {
     convertRawGrantKeyToValuesArray,
     convertCheckBoxFieldToArray,
     convertCommaSeparatedValueFieldToArray,
+    splitMultiValueCell,
+    applyEbolaPriorities,
+    createReleaseTotals,
 } from '../helpers/key-mapping'
 import { registerCanonicalCodes, reportUnresolvedCodes, checkCodedValues } from '../helpers/redcap-codes'
 import { title, info, printWrittenFileStats } from '../helpers/log'
@@ -19,8 +22,8 @@ import { title, info, printWrittenFileStats } from '../helpers/log'
  * Prepares the Clinical Research Registrations (ICTRP) records.
  *
  * Deliberately thinner than prepare-grants.ts: it reuses the same generic REDCap
- * helpers (checkbox/comma-separated explosion, key renaming) but contains none of
- * the grants-only logic (mpox priorities, ebola CORC, investigators, etc.).
+ * helpers (checkbox/comma-separated explosion, key renaming, Ebola priorities)
+ * but contains none of the grants-only logic (mpox priorities, investigators, etc.).
  *
  * Reads the already-parsed download produced by the ingestion step at
  * `data/download/clinical-trials/{trials.json,trials-headings.json}` and writes
@@ -67,8 +70,11 @@ export default async function prepareTrials(config: DatasetConfig) {
 
     let processedCount = 0
     let outOfScopeCount = 0
+    const releaseTotals = createReleaseTotals()
 
     await streamLargeJson(`${downloadDir}/trials.json`, (rawTrial: RawGrant) => {
+        releaseTotals.add(rawTrial)
+
         // Out-of-scope records are dropped at the earliest possible point so every
         // downstream artefact (visualise JSON, select-options, per-trial files, CSV
         // export and the search index) is built from the in-scope set alone.
@@ -98,6 +104,8 @@ export default async function prepareTrials(config: DatasetConfig) {
                 convertCheckBoxFieldToArray(rawTrial, field),
             ]),
         )
+
+        applyEbolaPriorities(checkboxFieldValues)
 
         // Comma-separated fields -> arrays.
         const commaSeparatedFieldValues = Object.fromEntries(
@@ -139,6 +147,7 @@ export default async function prepareTrials(config: DatasetConfig) {
             ...converted,
             ...multiValueFields,
             Interventions: interventions,
+            OutbreakIds: splitMultiValueCell(rawTrial.outbreak_id),
             InterventionNames: interventionNames(rawTrial),
             // Derived linked-trials flag (Technical Spec §3.4 / §6.4):
             // a trial is "linked" when related_trial_record === '1'.
@@ -167,6 +176,7 @@ export default async function prepareTrials(config: DatasetConfig) {
 
     info(`Excluded ${outOfScopeCount} out-of-scope trials (trial_in_scope = No)`)
     info(`Processed ${processedCount} trials total`)
+    info(releaseTotals.summary('Clinical trials'))
 
     reportUnresolvedCodes('Clinical trials')
 }

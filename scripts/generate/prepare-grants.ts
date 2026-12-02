@@ -9,6 +9,9 @@ import {
     convertSourceKeysToOurKeys,
     extractCheckboxAndPrefixFields,
     convertCommaSeparatedValueFieldToArray,
+    splitMultiValueCell,
+    applyEbolaPriorities,
+    createReleaseTotals,
     grantPolicyRoadmaps,
 } from '../helpers/key-mapping'
 import { registerCanonicalCodes, reportUnresolvedCodes, checkCodedValues } from '../helpers/redcap-codes'
@@ -58,6 +61,8 @@ export default async function prepareGrants() {
                 'research_location_country_iso',
                 'main_research_priority_area_number_new',
                 'main_research_sub_priority_number_new',
+                'secondary_research_priority_area_number_new',
+                'secondary_research_sub_priority_number_new',
             ].includes(field),
     )
 
@@ -82,9 +87,11 @@ export default async function prepareGrants() {
     const pandemicIntelligenceGrants: RawGrant[] = []
 
     let processedCount = 0
+    const releaseTotals = createReleaseTotals()
 
     await streamLargeJson('./data/download/grants.json', (rawGrant: RawGrant) => {
         processedCount++
+        releaseTotals.add(rawGrant)
 
         if (processedCount % 1000 === 0) {
             info(`Processed ${processedCount} grants`)
@@ -169,11 +176,7 @@ export default async function prepareGrants() {
                 rawGrant?.investigator_lastname
             ),
 
-            // Parse semicolon-separated outbreak IDs into an array
-            OutbreakIds: (rawGrant.outbreak_id || '')
-                .split(';')
-                .map((id: string) => id.trim())
-                .filter((id: string) => id !== ''),
+            OutbreakIds: splitMultiValueCell(rawGrant.outbreak_id),
 
             ...grantPolicyRoadmaps(rawGrant)
         }
@@ -216,6 +219,7 @@ export default async function prepareGrants() {
     printWrittenFileStats(gzippedPath)
 
     info(`Processed ${processedCount} grants total`)
+    info(releaseTotals.summary('Funding'))
 
     reportUnresolvedCodes('Grants')
 
@@ -276,13 +280,5 @@ function prepareOutbreakPriorityAndSubPriority(checkBoxFieldValues: {
     checkBoxFieldValues.marburg_parent = checkBoxFieldValues.research_and_policy_roadmaps
         .filter(value => value === '26')
 
-    // Sub-priority codes restart at 1 under each broad priority, so they're stored
-    // as `priority.sub`. Only ticked parents are read, mirroring the REDCap branching logic.
-    checkBoxFieldValues.ebola_priorities = checkBoxFieldValues.research_and_policy_roadmaps.includes('27')
-        ? checkBoxFieldValues.ebola_priorities ?? []
-        : []
-
-    checkBoxFieldValues.ebola_priority_simplified = checkBoxFieldValues.ebola_priorities.flatMap(priority =>
-        (checkBoxFieldValues[`ebola_priority_${priority}_simplified`] ?? []).map(subPriority => `${priority}.${subPriority}`),
-    )
+    applyEbolaPriorities(checkBoxFieldValues)
 }

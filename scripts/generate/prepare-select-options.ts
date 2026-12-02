@@ -1,8 +1,9 @@
 import fs from 'fs-extra'
 import _ from 'lodash'
-import { title, printWrittenFileStats } from '../helpers/log'
+import { title, warn, printWrittenFileStats } from '../helpers/log'
 import readGrantsDist from '../helpers/read-grants-dist'
 import { labelForCode } from '../../app/helpers/sentinel-codes'
+import { researchCategoryFields, unlistedResearchCategoryLabel } from '../../app/helpers/research-categories'
 import {
     mpoxResearchPriorityAndSubPriorityMapping,
     convertSourceKeysToOurKeys,
@@ -104,6 +105,8 @@ export default function prepareSelectOptions() {
             })
         }
     })
+
+    warnAboutUnknownResearchCategoryCodes(grants, selectOptions)
 
     // Remove funders that don't have any grants
     selectOptions.FundingOrgName = selectOptions.FundingOrgName.filter(funder =>
@@ -216,7 +219,7 @@ function prepareOutbreakResearchPriorityAndSubPriority(rawOptions: {
 
 // Falls back to empty lists so the visualisation's select-options keys always
 // exist, even when the dictionary predates the Ebola priority fields.
-function prepareEbolaPriorityOptions(rawOptions: { [key: string]: any[] }) {
+export function prepareEbolaPriorityOptions(rawOptions: { [key: string]: any[] }) {
     const priorityOptions: { value: string, label: string }[] = rawOptions.ebola_priorities ?? []
 
     return {
@@ -276,7 +279,7 @@ export function parseSelectOptionsFromChoices(choices: string) {
     })
 }
 
-function parseResearchCategoriesAndSubcategories(
+export function parseResearchCategoriesAndSubcategories(
     researchCategoryMapping: Row[],
 ) {
     // Get all the distinct Research Category values
@@ -320,10 +323,35 @@ function parseResearchCategoriesAndSubcategories(
         }
     })
 
+    // The secondary slot shares the main slot's options so its codes resolve to
+    // the same labels on the award and trial pages.
     return [
         ['main_research_priority_area_number_new', researchCategoryOptions],
         ['main_research_sub_priority_number_new', researchSubCategoryOptions],
+        ['secondary_research_priority_area_number_new', researchCategoryOptions],
+        ['secondary_research_sub_priority_number_new', researchSubCategoryOptions],
     ]
+}
+
+// A code with no lookup row is left off every category chart and filter without
+// any other sign, so a typo or a coding change upstream would go unnoticed.
+function warnAboutUnknownResearchCategoryCodes(
+    grants: any[],
+    selectOptions: { [key: string]: any[] },
+) {
+    researchCategoryFields.forEach(field => {
+        const known = new Set((selectOptions[field] ?? []).map(option => option.value))
+
+        const unknown = _.countBy(
+            grants
+                .flatMap(grant => grant[field] ?? [])
+                .filter(code => !known.has(code) && !unlistedResearchCategoryLabel(field, code)),
+        )
+
+        if (Object.keys(unknown).length > 0) {
+            warn(`${field} codes with no research category lookup row: ${JSON.stringify(unknown)}`)
+        }
+    })
 }
 
 function getUniqueValuesFromRawGrants(grants: any[], key: string) {

@@ -1,10 +1,9 @@
 Broad categories Codes;Broad categories Description;Sub categories Codes;Sub categories Description;Coded
-1;Pathogen: natural history, transmission and diagnostics;a;Diagnostics;1a
-1;Pathogen: natural history, transmission and diagnostics;b;Pathogen morphology, shedding & natural history;1b
-1;Pathogen: natural history, transmission and diagnostics;c;Pathogen genomics, mutations and adaptations;1c
-1;Pathogen: natural history, transmission and diagnostics;d;Immunity;1d
-1;Pathogen: natural history, transmission and diagnostics;e;Disease models;1e
-1;Pathogen: natural history, transmission and diagnostics;f;Environmental stability of pathogen;1f
+1;Pathogen: natural history and transmission;a;Pathogen morphology, shedding & natural history;1a
+1;Pathogen: natural history and transmission;b;Pathogen genomics, mutations and adaptations;1b
+1;Pathogen: natural history and transmission;c;Immunity;1c
+1;Pathogen: natural history and transmission;d;Disease models;1d
+1;Pathogen: natural history and transmission;e;Environmental stability of pathogen;1e
 2;Animal and environmental research and research on diseases vectors;a;Animal source and routes of transmission;2a
 2;Animal and environmental research and research on diseases vectors;b;Vector biology;2b
 2;Animal and environmental research and research on diseases vectors;c;Vector control strategies;2c
@@ -18,7 +17,7 @@ Broad categories Codes;Broad categories Description;Sub categories Codes;Sub cat
 4;Clinical characterisation and management;d;Post acute and long term health consequences;4d
 4;Clinical characterisation and management;e;Clinical trials for disease management;4e
 5;Infection prevention and control;a;Restriction measures to prevent secondary transmission in communities;5a
-5;Infection prevention and control;b;Barriers, PPE, environmental, animal and vector control measures;5b
+5;Infection prevention and control;b;Barriers,  PPE, environmental, animal and vector control measures;5b
 5;Infection prevention and control;c;IPC in health care settings;5c
 5;Infection prevention and control;d;IPC at the human-animal interface;5d
 6;Therapeutics research, development and implementation;a;Pre-clinical studies;6a
@@ -42,7 +41,7 @@ Broad categories Codes;Broad categories Description;Sub categories Codes;Sub cat
 7;Vaccines research, development and implementation;h;Vaccine logistics and supply chains and distribution strategies;7h
 7;Vaccines research, development and implementation;i;Vaccine design and administration;7i
 7;Vaccines research, development and implementation;j;Vaccine trial design and infrastructure;7j
-7;Vaccines research, development and implementation;k;Adverse events associated with immunization;7k
+7;Vaccines research, development and implementation;k;Adverse events associated with  immunization;7k
 7;Vaccines research, development and implementation;l;Characterisation of vaccine-induced immunity;7l
 8;Research to inform ethical issues;a;Research to inform ethical issues in Research;8a
 8;Research to inform ethical issues;b;Research to inform ethical issues related to Public Health Measures;8b
@@ -50,11 +49,11 @@ Broad categories Codes;Broad categories Description;Sub categories Codes;Sub cat
 8;Research to inform ethical issues;d;Research to inform ethical issues in the Allocation of Resources;8d
 8;Research to inform ethical issues;e;Research to inform ethical issues in Governance;8e
 8;Research to inform ethical issues;f;Research to inform ethical issues related to Social Determinants of Health, Trust, and Inequities;8f
-9;Policies for public health, disease control & community resilience;a;Approaches to public health interventions;9a
-9;Policies for public health, disease control & community resilience;b;Community engagement;9b
-9;Policies for public health, disease control & community resilience;c;Communication;9c
-9;Policies for public health, disease control & community resilience;d;Vaccine/Therapeutic/ treatment hesitancy;9d
-9;Policies for public health, disease control & community resilience;e;Policy research and interventions;9e
+9;Policies for public health, disease control &  community resilience;a;Approaches to public health interventions;9a
+9;Policies for public health, disease control &  community resilience;b;Community engagement;9b
+9;Policies for public health, disease control &  community resilience;c;Communication;9c
+9;Policies for public health, disease control &  community resilience;d;Vaccine/Therapeutic/ treatment hesitancy;9d
+9;Policies for public health, disease control &  community resilience;e;Policy research and interventions;9e
 10;Secondary impacts of disease, response & control measures;a;Indirect health impacts;10a
 10;Secondary impacts of disease, response & control measures;b;Social impacts;10b
 10;Secondary impacts of disease, response & control measures;c;Economic impacts;10c
@@ -65,7 +64,16 @@ Broad categories Codes;Broad categories Description;Sub categories Codes;Sub cat
 11;Health Systems Research;d;Health information systems;11d
 11;Health Systems Research;e;Health leadership and governance;11e
 11;Health Systems Research;f;Health workforce;11f
-12;Research on Capacity Strengthening;a;Individual level capacity strengthening;12a
+12;Research on Capacity Strengthening;a;Inidividual level capacity strengthening;12a
 12;Research on Capacity Strengthening;b;Institutional level capacity strengthening;12b
 12;Research on Capacity Strengthening;c;Systemic/environmental components of capacity strengthening;12c
 12;Research on Capacity Strengthening;d;Cross-cutting;12d
+13;Diagnostic research, development and implementation;a;Early stage R&D;13a
+13;Diagnostic research, development and implementation;b;Intermediate stage R&D;13b
+13;Diagnostic research, development and implementation;c;Late stage R&D / pre-commercial;13c
+13;Diagnostic research, development and implementation;d;Post-Market Evaluation;13d
+13;Diagnostic research, development and implementation;e;Unspecified stage;13e
+13;Diagnostic research, development and implementation;f;Diagnostics manufacturing, logistics and supply chain;13f
+13;Diagnostic research, development and implementation;g;Diagnostics infrastructure & capacity;13g
+13;Diagnostic research, development and implementation;y;N/A;13y
+13;Diagnostic research, development and implementation;z;Unspecified;13z

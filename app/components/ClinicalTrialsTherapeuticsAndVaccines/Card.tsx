@@ -5,12 +5,9 @@ import { ArrowLeftIcon } from '@heroicons/react/outline'
 
 import { 
     convertSubCategoryDataToCategoryData, 
-    formatPhasesToPrepareForSubCategories,
-    prepareClinicalTrialPhasesForResearchSubCategories,
-    prepareDiagnosticsDevelopmentStagesSubCategory
+    prepareClinicalResearchSubCategoryData,
 } from '@/app/helpers/bar-list'
 import { GlobalFilterContext } from '@/app/helpers/filters'
-import selectOptions from '../../../data/dist/select-options.json'
 
 import VisualisationCard from '../VisualisationCard'
 import ClinicalTrialCategories from './ClinicalTrialCategories'
@@ -21,63 +18,9 @@ const ClinicalTrialsTherapeuticsAndVaccines = () => {
     
     const { grants } = useContext(GlobalFilterContext)
 
-    // Set the research sub cat filters to ensure we only get the desired subcategories
-    const researchSubCatFilters = [
-        'Pre-clinical studies',
-        'Phase 0 clinical trial',
-        'Phase 1 clinical trial',
-        'Phase 2 clinical trial',
-        'Phase 3 clinical trial',
-        'Phase 4 clinical trial',
-        'Clinical trial (unspecified trial phase)'
-    ]
-
-    // Retrieve the correct subcategories, ensuring the parental relationship is maintained
-    const formatResearchCategoryData = (title: string) => {
-        const parentCategory = selectOptions['ResearchCat'].find(option =>
-            option.label === title
-        )
-
-        const subCategories = selectOptions['ResearchSubcat']
-            .filter(option => 
-                researchSubCatFilters.includes(option.label)
-            )
-            .filter(({ parent }: { parent: string }) => 
-                parent === parentCategory?.value
-            )
-        
-        return {
-            label: parentCategory?.label ?? '',
-            data: subCategories
-        }
-    }
-
-    // Retrieve the therapeutics research sub categories
-    const therapeuticsData = formatResearchCategoryData(
-        'Therapeutics research, development and implementation',
-    )
-
-    // Retrieve the Vaccines research sub categories
-    const vaccinesResearchData = formatResearchCategoryData(
-        'Vaccines research, development and implementation'
-    )
-    
     const { categoryData, subCategoryData } = useMemo(() => {
-        // Prepare the ResearchSubcat select options for the sub category visualisation
-        const noneClinicalTrialSubCategoryData = formatPhasesToPrepareForSubCategories(
-            grants,
-            [therapeuticsData, vaccinesResearchData],
-            'ResearchSubcat'
-        )
+        const subCategoryData = prepareClinicalResearchSubCategoryData(grants)
 
-        // Build the subcategory data including both clinical trial and none clinical trial data
-        const subCategoryData = [
-            ...noneClinicalTrialSubCategoryData,
-            // Diagnostics is bucketed by development stage rather than trial phase
-            prepareDiagnosticsDevelopmentStagesSubCategory(grants),
-            prepareClinicalTrialPhasesForResearchSubCategories('Clinical trials for disease management', grants)
-        ]
-        
         return {
             // Convert the subcategory data into usable format for standard categories
             // This is done as the none clinical trial data uses select options, and standard functions throughout
@@ -86,7 +29,7 @@ const ClinicalTrialsTherapeuticsAndVaccines = () => {
             categoryData: convertSubCategoryDataToCategoryData(subCategoryData),
             subCategoryData
         }
-    }, [therapeuticsData, vaccinesResearchData, grants])
+    }, [grants])
     
     const handleClick = () => {
         location.href = '#distribution-of-grants-by-clinical-trial-phase'

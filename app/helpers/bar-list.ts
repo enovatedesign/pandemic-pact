@@ -6,7 +6,7 @@ import { SelectOption } from '@/scripts/types/generate'
 import {
     diagnosticsStageBuckets,
     diagnosticsStageOrder,
-    isDiagnosticsD1Grant,
+    isDiagnosticsRecord,
     matchesDiagnosticsStage,
     sharedAxisLabel,
     trialPhaseLabels,
@@ -34,6 +34,8 @@ export const BarListContext = createContext<{
     maxTotalNumberOfGrants: number
     maxAmountCommitted: number
     isAnimationActive?: boolean | 'auto'
+    /** Set for records with no funding amount: one bar of record counts under this heading. */
+    countLabel?: string
 }>({
     data: [],
     brightColours: {},
@@ -82,6 +84,26 @@ export function prepareBarListDataForCategory(
         'Total Awards':
             grantsWithKnownAmounts.length + grantsWithUnspecifiedAmounts.length,
         'Known Financial Commitments (USD)': moneyCommitted,
+    }
+}
+
+/**
+ * The count-only equivalent of prepareBarListDataForCategory, for records that
+ * carry no funding amount (clinical trial registrations). Rendered by a BarList
+ * given a `countLabel`.
+ */
+export function prepareBarListCountForCategory(
+    records: any[],
+    category: { value: string; label: string },
+    field: string,
+) {
+    return {
+        'Category Value': category.value,
+        'Category Label': category.label,
+        'Awards With Known Financial Commitments': 0,
+        'Awards With Unspecified Financial Commitments': 0,
+        'Total Awards': records.filter(record => (record[field] ?? []).includes(category.value)).length,
+        'Known Financial Commitments (USD)': 0,
     }
 }
 
@@ -327,7 +349,7 @@ export const prepareClinicalTrialPhasesForResearchSubCategories = (subCategoryLa
  * The Diagnostics section of the clinical research visualisation.
  *
  * Diagnostics awards are not coded with a clinical trial phase, so they are
- * placed on the shared axis by D1 development stage instead. That also means
+ * placed on the shared axis by their category 13 development stage instead. That also means
  * they are not gated on StudyType or ClinicalTrial the way the sibling sections
  * are — those gates left all but ~50 of ~1,900 diagnostics awards off the chart.
  *
@@ -336,7 +358,7 @@ export const prepareClinicalTrialPhasesForResearchSubCategories = (subCategoryLa
  * rows through sharedAxisLabel to stack them with the trial-phase sections.
  */
 export const prepareDiagnosticsDevelopmentStagesSubCategory = (grants: any[]) => {
-    const diagnosticsGrants = grants.filter(isDiagnosticsD1Grant)
+    const diagnosticsGrants = grants.filter(isDiagnosticsRecord)
 
     const grantsByPhaseLabel = Object.fromEntries(
         diagnosticsStageBuckets.map(({ label, codes }) => [
@@ -414,3 +436,51 @@ export const prepareBarChartData = (
         }
     }).sort((a: any, b: any) => b['Total Awards'] - a['Total Awards'])
 }
+const clinicalResearchSubCatLabels = [
+    'Pre-clinical studies',
+    'Phase 0 clinical trial',
+    'Phase 1 clinical trial',
+    'Phase 2 clinical trial',
+    'Phase 3 clinical trial',
+    'Phase 4 clinical trial',
+    'Clinical trial (unspecified trial phase)'
+]
+
+const therapeuticsResearchCategoryLabel = 'Therapeutics research, development and implementation'
+const vaccinesResearchCategoryLabel = 'Vaccines research, development and implementation'
+
+// A research category's clinical research sub categories, keeping the parental
+// relationship so sub categories shared by name across categories don't mix.
+const clinicalResearchSubCategoriesOf = (categoryLabel: string) => {
+    const parentCategory = selectOptions['ResearchCat'].find(option =>
+        option.label === categoryLabel
+    )
+
+    const subCategories = selectOptions['ResearchSubcat']
+        .filter(option => clinicalResearchSubCatLabels.includes(option.label))
+        .filter(({ parent }: { parent: string }) => parent === parentCategory?.value)
+
+    return {
+        label: parentCategory?.label ?? '',
+        data: subCategories
+    }
+}
+
+/**
+ * Grants placed by clinical trial phase / development stage for each clinical
+ * research section: Therapeutics, Vaccines, Diagnostics and Clinical trials for
+ * disease management, in that order.
+ */
+export const prepareClinicalResearchSubCategoryData = (grants: any[]) => [
+    ...formatPhasesToPrepareForSubCategories(
+        grants,
+        [
+            clinicalResearchSubCategoriesOf(therapeuticsResearchCategoryLabel),
+            clinicalResearchSubCategoriesOf(vaccinesResearchCategoryLabel),
+        ],
+        'ResearchSubcat'
+    ),
+    // Diagnostics is bucketed by development stage rather than trial phase
+    prepareDiagnosticsDevelopmentStagesSubCategory(grants),
+    prepareClinicalTrialPhasesForResearchSubCategories('Clinical trials for disease management', grants)
+]

@@ -51,10 +51,27 @@ export const clinicalTrialsKeyMapping: { [key: string]: string } = {
     research_institution_country_iso: 'ResearchInstitutionCountry',
     research_location_country_iso: 'ResearchLocationCountry',
 
-    // ---- Diagnostics categorisation (Viz 3) ------------------------------------
-    // Spec uses diagnostic_categorisation_1a / diagnostics_main_theme_category /
-    // diagnostics_d1_subcategory; the real CSV uses the names below.
-    diagnostics_categorisation: 'DiagnosticsCategorisation',
+    // ---- Research categories ----------------------------------------------------
+    // Carried to identify diagnostics research (category 13 in either slot) and
+    // its development stage (13a-13e) for Viz 3; not charted or filterable here.
+    main_research_priority_area_number_new: 'ResearchCat',
+    main_research_sub_priority_number_new: 'ResearchSubcat',
+    secondary_research_priority_area_number_new: 'SecondaryResearchCat',
+    secondary_research_sub_priority_number_new: 'SecondaryResearchSubcat',
+
+    // ---- Outbreaks, Ebola priorities and BVD (same mappings as awards) ----------
+    // research_and_policy_roadmaps itself is not kept: roadmap 27 gates the Ebola
+    // priorities in prepareTrials, as it does for awards.
+    outbreak_id: 'OutbreakIds',
+    ebola_priorities: 'EbolaResearchPriorities',
+    ebola_priority_simplified: 'EbolaResearchSubPriorities',
+    bvd_research_award: 'BvdResearchAward',
+    ebola_bvd_priorities: 'EbolaBvdPriorities',
+
+    // ---- Diagnostics detail free text (shown beside each group's "other") -------
+    other_diagnostics_d1_sub: 'OtherDiagnosticsD1Sub',
+    other_diagnostics_d2_sub: 'OtherDiagnosticsD2Sub',
+    other_diagnostics_d3_sub: 'OtherDiagnosticsD3Sub',
 
     // ---- Checkbox bases to keep (renamed; values become arrays of codes) -------
     families: 'Families',
@@ -70,8 +87,10 @@ export const clinicalTrialsKeyMapping: { [key: string]: string } = {
     vulnerable_population: 'VulnerablePopulations',
     occupational_groups: 'OccupationalGroups',
     gender: 'Gender',
-    diagnostics_theme_category: 'DiagnosticsThemeCategory', // ___d1.. ___d4
-    diagnostics_d1_sub: 'DiagnosticsD1Sub', // ___a .. ___g
+    diagnostics_theme_category: 'DiagnosticsThemeCategory', // ___d1 .. ___d3
+    diagnostics_d1_sub: 'DiagnosticsD1Sub', // technology class
+    diagnostics_d2_sub: 'DiagnosticsD2Sub', // use setting
+    diagnostics_d3_sub: 'DiagnosticsD3Sub', // surveillance and monitoring
 }
 
 export default clinicalTrialsKeyMapping

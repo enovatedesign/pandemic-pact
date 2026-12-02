@@ -83,48 +83,68 @@ export const diagnosticsStageOrder: string[] = [
     diagnosticsStageLabels.unspecified,
 ]
 
-/** The one `diagnostics_theme_category` code that describes R&D stages. */
-export const diagnosticsThemeCode = 'D1'
+/** The broad research category for diagnostics research. */
+export const diagnosticsResearchCategory = '13'
 
 /**
- * D1 sub-codes to their place on the axis above. Codes 'f' (manufacturing and
- * supply chain), 'g' (infrastructure) and '-88' (other) are deliberately absent:
- * they are D1 activities rather than development stages, so they have nowhere to
- * sit. '-99' is the dictionary's own "Unspecified" and 'e' the stage-specific
- * "Unspecified stage" — the same thing here.
+ * Diagnostics subcategories to their place on the axis above. 13f (manufacturing
+ * and supply chain), 13g (infrastructure), 13y (N/A) and 13z (unspecified
+ * subtype) are deliberately absent: they are diagnostics research with no
+ * development stage, so they count towards diagnostics totals but have nowhere
+ * to sit here.
  *
  * `categoryValue` reuses the equivalent ClinicalTrial codes so the 100 Days
  * Mission rows, which colour and sort on Category Value, need no special casing.
- *
- * The clinical-trials (ICTRP) dataset draws the same distinction in
- * app/clinical-trials/visualise/visualisations/PhaseDevelopmentStage.tsx, but
- * against its own axis labels — the two are deliberately not shared.
  */
 export const diagnosticsStageBuckets: {
+    key: DevelopmentStageKey
     label: string
     categoryValue: string
     codes: string[]
 }[] = [
-    { label: diagnosticsStageLabels.phase1, categoryValue: '2', codes: ['a'] },
-    { label: diagnosticsStageLabels.phase2, categoryValue: '3', codes: ['b'] },
-    { label: diagnosticsStageLabels.phase3, categoryValue: '4', codes: ['c'] },
-    { label: diagnosticsStageLabels.phase4, categoryValue: '5', codes: ['d'] },
-    {
-        label: diagnosticsStageLabels.unspecified,
-        categoryValue: '-99',
-        codes: ['e', '-99'],
-    },
+    { key: 'phase1', label: diagnosticsStageLabels.phase1, categoryValue: '2', codes: ['13a'] },
+    { key: 'phase2', label: diagnosticsStageLabels.phase2, categoryValue: '3', codes: ['13b'] },
+    { key: 'phase3', label: diagnosticsStageLabels.phase3, categoryValue: '4', codes: ['13c'] },
+    { key: 'phase4', label: diagnosticsStageLabels.phase4, categoryValue: '5', codes: ['13d'] },
+    { key: 'unspecified', label: diagnosticsStageLabels.unspecified, categoryValue: '-99', codes: ['13e'] },
 ]
 
-/** A diagnostics-categorised grant whose theme includes the R&D-stage theme. */
-export const isDiagnosticsD1Grant = (grant: any): boolean =>
-    grant?.DiagnosticsCategorisation === '1' &&
-    (grant?.DiagnosticsThemeCategory ?? []).includes(diagnosticsThemeCode)
+/**
+ * Diagnostics research is category 13 in either the main or the secondary slot.
+ * A record with no 13 subcategory still qualifies. Works for awards and for
+ * clinical trial registrations, which carry the same four fields.
+ */
+export const isDiagnosticsRecord = (record: any): boolean =>
+    (record?.ResearchCat ?? []).includes(diagnosticsResearchCategory) ||
+    (record?.SecondaryResearchCat ?? []).includes(diagnosticsResearchCategory)
 
 /**
- * Whether a gated grant belongs on a bucket's row. A grant ticking several
- * stages appears on several rows, matching how a multi-phase grant is already
- * counted against each of its phases.
+ * Whether a record belongs on a bucket's row. A record with several stages
+ * appears on several rows, matching how a multi-phase award is already counted
+ * against each of its phases.
  */
-export const matchesDiagnosticsStage = (grant: any, codes: string[]): boolean =>
-    (grant?.DiagnosticsD1Sub ?? []).some((code: string) => codes.includes(code))
+export const matchesDiagnosticsStage = (record: any, codes: string[]): boolean =>
+    isDiagnosticsRecord(record) &&
+    [...(record?.ResearchSubcat ?? []), ...(record?.SecondaryResearchSubcat ?? [])]
+        .some((code: string) => codes.includes(code))
+
+export type InterventionPathway = 'vaccines' | 'therapeutics' | 'diagnostics'
+
+/** Clinical trials (ICTRP) `Interventions` codes for the three countermeasure pathways. */
+export const pathwayInterventionCode: Record<InterventionPathway, string> = {
+    vaccines: '1',
+    therapeutics: '2',
+    diagnostics: '4',
+}
+
+/**
+ * Clinical trials (ICTRP) `Phase` codes for each row of the trial-phase axis.
+ * Protocols ('1'), veterinary trials and "Not applicable" have no place on it.
+ */
+export const trialPhaseCodes: Record<Exclude<keyof typeof trialPhaseLabels, 'preClinical'>, string[]> = {
+    phase1: ['2'],
+    phase2: ['3'],
+    phase3: ['4'],
+    phase4: ['5'],
+    unspecified: ['7', '8', '99'],
+}

@@ -19,8 +19,11 @@ type Option = { label: string; value: string }
 
 // Fields a user can build an advanced query from — the full CT filter schema
 // (standard + advanced). Options for each field are fetched at runtime from the
-// public select-options dir (no build-time data dependency).
+// public select-options dir (no build-time data dependency). BvdResearchAward is
+// a yes/no flag with no select options and is not indexed for search; it only
+// backs the visualise sidebar's switch.
 const fieldSelectOptions: Option[] = availableClinicalTrialsFilters()
+    .filter(({ field }) => field !== 'BvdResearchAward')
     .map(({ field, label }) => ({ value: field, label }))
     .sort((a, b) => a.label.localeCompare(b.label))
 
