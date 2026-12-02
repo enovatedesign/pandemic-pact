@@ -21,7 +21,13 @@ export const rechartBaseTooltipProps = {
     wrapperStyle: { zIndex: 9999 },
 }
 
-export const sharedTooltipStyle = { zIndex: 60 }
+/**
+ * The content brings its own card, so the wrapper must stay bare. `disableStyleInjection`
+ * alone can't guarantee that: react-tooltip injects its stylesheet globally as soon as
+ * any tooltip without that prop mounts (e.g. NumberOfActiveFilters), giving this one
+ * the `light` variant's white box.
+ */
+export const sharedTooltipStyle = { zIndex: 60, backgroundColor: 'transparent', padding: 0 }
 
 export interface TooltipSeries {
     dataKey: string
