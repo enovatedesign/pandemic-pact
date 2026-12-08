@@ -3,7 +3,6 @@ import path from 'path'
 
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { defaultMetaData } from '@/app/helpers/default-meta-data'
 import { fetchRemoteJson, getBranchNameForRuntime } from '@/app/helpers/remote-data'
 
 import Layout from '@/app/components/Layout'
@@ -49,7 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const trial = await loadTrial(id)
 
-    if (!trial) return { ...defaultMetaData }
+    // notFound() here too, not just in the page: metadata is streamed, and a
+    // fallback returned from here would replace not-found.tsx's title on load.
+    if (!trial) notFound()
 
     const truncateString = (str: string, maxLength: number) => {
         if (str.length <= maxLength) {
