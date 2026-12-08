@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import PageClient from '../components/PageClient'
 import {notFound, redirect} from 'next/navigation'
 import type {Metadata, ResolvingMetadata} from 'next'
@@ -13,20 +14,15 @@ type generateMetadataProps = {
     params: Promise<Parameters>
 }
 
-export async function generateMetadata({ params }: generateMetadataProps, parent: ResolvingMetadata): Promise<Metadata> {
-    const { slug } = await params
-
-    return fetchMetadataFromCraft(slug.join('/'))
-}
-
-export async function generateStaticParams() {
-    return generateStaticParamsForCmsPages()
-}
-
-export default async function Page({ params }: { params: Promise<Parameters> }) {
-    const data = await getPageContent(await params)
-    
-    const announcements = await queryAnnouncements()
+/**
+ * The entry's content, or notFound() or redirect() when it can't be shown as a
+ * page. generateMetadata runs this too: metadata is streamed, so a page that 404s
+ * while generateMetadata returns the entry's title would swap not-found.tsx's
+ * title for the entry's once it loads. Cached per request, as the CMS queries are
+ * POSTs, which fetch doesn't dedupe.
+ */
+const loadPage = cache(async (uri: string) => {
+    const data = await getPageContent({ slug: uri.split('/') })
 
     if (!data) {
         notFound()
@@ -47,6 +43,26 @@ export default async function Page({ params }: { params: Promise<Parameters> }) 
 
         notFound()
     }
+
+    return data
+})
+
+export async function generateMetadata({ params }: generateMetadataProps, parent: ResolvingMetadata): Promise<Metadata> {
+    const uri = (await params).slug.join('/')
+
+    await loadPage(uri)
+
+    return fetchMetadataFromCraft(uri)
+}
+
+export async function generateStaticParams() {
+    return generateStaticParamsForCmsPages()
+}
+
+export default async function Page({ params }: { params: Promise<Parameters> }) {
+    const data = await loadPage((await params).slug.join('/'))
+
+    const announcements = await queryAnnouncements()
 
     return (
         <>

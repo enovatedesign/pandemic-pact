@@ -1,5 +1,6 @@
 import {useState, useEffect} from "react"
 import {useReducedMotion} from "@react-spring/web"
+import { formatCount } from "../helpers/value-formatters"
 
 interface Props {
     prefix?: string
@@ -50,8 +51,8 @@ export default function AnimatedCounter({ prefix, suffix, finalCount, duration =
 
     return (
         <span className={`relative inline-block text-center ${className}`}>
-            <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">{prefix && prefix}{reducedMotion ? finalCount.toLocaleString() : count.toLocaleString()}{suffix && suffix}</span>
-            <span className="invisible whitespace-nowrap" aria-hidden>{prefix && prefix}{finalCount.toLocaleString()}{suffix && suffix}</span>
+            <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">{prefix && prefix}{formatCount(reducedMotion ? finalCount : count)}{suffix && suffix}</span>
+            <span className="invisible whitespace-nowrap" aria-hidden>{prefix && prefix}{formatCount(finalCount)}{suffix && suffix}</span>
         </span>
     )
 }

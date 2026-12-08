@@ -1,6 +1,7 @@
 import totals from '../../data/dist/homepage-totals.json'
+import { formatCount } from './value-formatters'
 
-interface Total {
+export interface Total {
     finalCount: number
     suffix?: string
 }
@@ -20,3 +21,8 @@ interface HomepageTotals {
 const homepageTotals: HomepageTotals = totals
 
 export default homepageTotals
+
+/** A total as text, e.g. `formatTotal(totalCommittedUsd, '$')` gives "$34 billion". */
+export function formatTotal({ finalCount, suffix = '' }: Total, prefix = ''): string {
+    return `${prefix}${formatCount(finalCount)}${suffix}`
+}
