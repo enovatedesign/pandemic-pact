@@ -3,7 +3,6 @@ import path from 'path';
 
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { defaultMetaData } from '@/app/helpers/default-meta-data';
 import numDigits from '@/app/api/helpers/metadata-functions';
 import { fetchRemoteJson, getBranchNameForRuntime } from '@/app/helpers/remote-data';
 import { pubmedFileName, splitGrantIds, idIsValidPubMedGrantId } from '@/app/helpers/pubmed-ids';
@@ -108,7 +107,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const grant = await loadGrant(id)
 
-    if (!grant) return { ...defaultMetaData }
+    // notFound() here too, not just in the page: metadata is streamed, and a
+    // fallback returned from here would replace not-found.tsx's title on load.
+    if (!grant) notFound()
 
     const truncateString = (str: string, maxLength: number) => {
         if (str.length <= maxLength) {

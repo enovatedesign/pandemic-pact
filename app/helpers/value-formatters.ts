@@ -9,6 +9,13 @@ export const dollarValueFormatter = (value: number) => {
     return '$' + numberWithTwoDecimals + suffix;
 }
 
+/**
+ * Whole numbers with thousands separators, always in en-GB style. A bare
+ * toLocaleString() follows the visitor's browser, which shows the same figure as
+ * "30.484" or "30 484" depending on who's looking.
+ */
+export const formatCount = (value: number) => value.toLocaleString('en-GB')
+
 export const axisDollarFormatter = (value: number) => {
     return '$' + millify(value, {precision: 0})
 }
