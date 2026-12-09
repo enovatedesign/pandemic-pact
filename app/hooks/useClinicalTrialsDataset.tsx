@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 
 import ClinicalTrialsFilterSidebar from '../clinical-trials/visualise/ClinicalTrialsFilterSidebar'
 import {
@@ -12,6 +12,7 @@ import {
     FixedSelectOptionContext,
 } from '../helpers/filters'
 import { scopeToOutbreakPage } from '../helpers/outbreaks'
+import useDataset from './useDataset'
 
 interface Options {
     enabled?: boolean
@@ -31,8 +32,12 @@ export default function useClinicalTrialsDataset({
     outbreakId,
     totalsInfoIconText,
 }: Options = {}) {
-    const [completeDataset, setCompleteDataset] = useState<any[]>([])
-    const [loadingDataset, setLoadingDataset] = useState(true)
+    const { data: completeDataset, status: datasetStatus, retry: retryDataset } = useDataset(
+        enabled ? '/data/clinical-trials/trials.json' : null,
+    )
+
+    // The filter sidebar shows its loading state until the data is ready.
+    const loadingDataset = datasetStatus !== 'ready'
 
     const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
     const fixedSelectOptions = outbreak ? outbreakSelectOptions : undefined
@@ -41,20 +46,6 @@ export default function useClinicalTrialsDataset({
         emptyClinicalTrialsFilters(fixedSelectOptions),
     )
     const [excludeLinkedTrials, setExcludeLinkedTrials] = useState(false)
-
-    useEffect(() => {
-        if (!enabled) {
-            return
-        }
-
-        fetch('/data/clinical-trials/trials.json')
-            .then(response => response.json())
-            .then(data => {
-                setCompleteDataset(data)
-                setLoadingDataset(false)
-            })
-            .catch(error => console.error(error))
-    }, [enabled])
 
     // On an outbreak page the outbreak and its pinned hierarchy are the page's
     // scope, not a user filter, so "total" means the trials inside that scope.
@@ -135,6 +126,8 @@ export default function useClinicalTrialsDataset({
         excludeLinkedTrials,
         setExcludeLinkedTrials,
         loadingDataset,
+        datasetStatus,
+        retryDataset,
         sidebar,
     }
 }

@@ -1,7 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect, useRef, Suspense, ReactNode } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useMemo, useState, useRef, ReactNode } from 'react'
 import { Tooltip, TooltipRefProps } from 'react-tooltip'
 
 import { 
@@ -13,9 +12,11 @@ import {
  } from '@/app/helpers/filters'
 import { TooltipContext, sharedTooltipStyle } from '@/app/helpers/tooltip'
 import { AnnouncementProps, PolicyRoadmapEntryTypeHandle } from '@/app/helpers/types'
-import { getKvDatabase } from '@/app/helpers/kv'
-import { unpackSharePayload } from '@/app/helpers/share'
 
+import SharedFiltersLoader from '@/app/visualise/components/SharedFiltersLoader'
+import useDataset from '@/app/hooks/useDataset'
+import LoadFailed from '@/app/components/LoadFailed'
+import LiveAnnouncement from '@/app/components/LiveAnnouncement'
 import Layout from '@/app/components/Layout'
 import FilterSidebar from '@/app/components/FilterSidebar'
 import VisualisationJumpMenu from '@/app/visualise/components/VisualisationJumpMenu'
@@ -38,7 +39,7 @@ interface VisualisationPageProps {
     typeHandle: PolicyRoadmapEntryTypeHandle
 }
 
-const HundredDaysMissionVisualisePageClientComponent = ({
+const HundredDaysMissionVisualisePageClient = ({
     title,
     summary,
     showSummary = true,
@@ -48,22 +49,22 @@ const HundredDaysMissionVisualisePageClientComponent = ({
 }: VisualisationPageProps) => {
     const tooltipRef = useRef<TooltipRefProps>(null)
 
-    const [completeDataset, setCompleteDataset] = useState([])
+    const { data: completeDataset, status: datasetStatus, retry: retryDataset } = useDataset('/data/100-days-mission/grants.json')
 
-    const [loadingDataset, setLoadingDataset] = useState(true)
+    // The filter sidebar shows its loading state until the data is ready.
+    const loadingDataset = datasetStatus !== 'ready'
 
-    useEffect(() => {
-        fetch('/data/100-days-mission/grants.json' )
-            .then(response => response.json())
-            .then(data => {
-                setCompleteDataset(data)
-                setLoadingDataset(false)
-            })
-            .catch(error => console.error(error))
-    }, [])
+    // The charts area stays on the page while the error swaps out, so focus has
+    // somewhere to go when "Try again" disappears.
+    const chartsRef = useRef<HTMLDivElement>(null)
 
-    const params = useSearchParams()
-    const sharedFiltersId = params.get('share')
+    const retryCharts = () => {
+        chartsRef.current?.focus()
+        retryDataset()
+    }
+
+
+    const [sharedFiltersId, setSharedFiltersId] = useState<string | null>(null)
     
     // Define filters using useMemo to pass in the fixedSelectOptions
     // This ensures calculations are completed before rendering 
@@ -74,19 +75,6 @@ const HundredDaysMissionVisualisePageClientComponent = ({
     
     const [selectedFilters, setSelectedFilters] = useState<Filters>(filters)
     
-    useEffect(() => {
-        const getSharedFilters = async () => {
-            if (sharedFiltersId) {
-                const sharedState = unpackSharePayload(await getKvDatabase(sharedFiltersId))
-
-                if (sharedState) {
-                    setSelectedFilters(sharedState.filters)
-                }
-            }
-        }
-
-        getSharedFilters()
-    }, [sharedFiltersId])
 
     const globallyFilteredDataset = useMemo(() => 
         filterRecords(completeDataset, selectedFilters),
@@ -177,8 +165,14 @@ const HundredDaysMissionVisualisePageClientComponent = ({
                 filters: selectedFilters,
                 grants: globallyFilteredDataset,
                 completeDataset,
+                datasetStatus,
             }}
         >
+            <SharedFiltersLoader
+                onSharedFiltersId={setSharedFiltersId}
+                onSharedState={sharedState => setSelectedFilters(sharedState.filters)}
+            />
+
             <TooltipContext.Provider value={{ tooltipRef }}>
                 <Layout
                     title={title}
@@ -200,9 +194,24 @@ const HundredDaysMissionVisualisePageClientComponent = ({
                     {children}
 
                     <div
-                        className="relative z-10 mx-auto my-6 lg:my-12 lg:container"
+                        ref={chartsRef}
+                        className="relative z-10 mx-auto my-6 lg:my-12 lg:container focus:outline-none"
                         id="visualisations-wrapper"
+                        role="region"
+                        aria-label="Charts"
+                        tabIndex={-1}
                     >
+                        {/* Read out once the charts have their data */}
+                        <LiveAnnouncement message={datasetStatus === 'ready' ? 'Charts loaded' : ''} />
+
+                        {datasetStatus === 'failed' && (
+                            <LoadFailed
+                                title="The charts couldn't be loaded"
+                                message="We couldn't load the data for these charts. Please try again in a moment."
+                                onRetry={retryCharts}
+                            />
+                        )}
+
                         <div className={`${gridClasses} mt-6`}>
                             <ClinicalResearchGrants/>
 
@@ -214,11 +223,11 @@ const HundredDaysMissionVisualisePageClientComponent = ({
                                 filenameToFetch='100-days-mission/100-days-mission-grants.csv'
                                 filteredFileName='100-days-mission-filtered-grants.csv'
                             />
-                        
+                
                             <ClinicalTrials/>
-                        
+                
                             <StudyPopulations />
-                        
+                
                             <GeographicalDistribution />
 
                             <ImplementationAndAccess />
@@ -241,11 +250,5 @@ const HundredDaysMissionVisualisePageClientComponent = ({
         </GlobalFilterContext.Provider>
     )
 }
-
-const HundredDaysMissionVisualisePageClient = (props: VisualisationPageProps) => (
-    <Suspense fallback={<div>Loading...</div>}>
-        <HundredDaysMissionVisualisePageClientComponent {...props} />
-    </Suspense>
-)
 
 export default HundredDaysMissionVisualisePageClient

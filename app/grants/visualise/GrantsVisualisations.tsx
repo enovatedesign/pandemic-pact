@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useContext, useRef } from 'react'
 import { Tooltip, TooltipRefProps } from 'react-tooltip'
 
 import GrantsByMpoxResearchPriorityCard from '../../components/GrantsByMpoxResearchPriority'
@@ -14,7 +14,10 @@ import ClinicalTrialsTherapeuticsAndVaccines from '../../components/ClinicalTria
 import MarburgResearchAndPolicyRoadmaps from '../../components/MarburgResearchAndPolicyRoadmaps'
 import GrantsByWHOMpoxRoadmap from '../../components/GrantsByWHOMpoxRoadmap'
 import EbolaResearchPrioritiesCard from '../../components/EbolaResearchPrioritiesCard'
+import { GlobalFilterContext } from '../../helpers/filters'
 import { TooltipContext, sharedTooltipStyle } from '../../helpers/tooltip'
+import LiveAnnouncement from '../../components/LiveAnnouncement'
+import LoadFailed from '../../components/LoadFailed'
 import { DiseaseLabel } from '../../helpers/types'
 import { EBOLA_BVD_OUTBREAK_ID } from '../../helpers/outbreaks'
 
@@ -31,15 +34,40 @@ export default function GrantsVisualisations({
     outbreakId,
 }: Props) {
     const tooltipRef = useRef<TooltipRefProps>(null)
+    const { datasetStatus, retryDataset } = useContext(GlobalFilterContext)
+
+    // The charts area stays on the page while the error swaps out, so focus has
+    // somewhere to go when "Try again" disappears.
+    const chartsRef = useRef<HTMLDivElement>(null)
+
+    const retryCharts = () => {
+        chartsRef.current?.focus()
+        retryDataset?.()
+    }
 
     const gridClasses = 'grid grid-cols-1 gap-6 lg:gap-12 scroll-mt-[50px]'
 
     return (
         <TooltipContext.Provider value={{ tooltipRef }}>
             <div
-                className="relative z-10 mx-auto my-6 lg:my-12 lg:container"
+                ref={chartsRef}
+                className="relative z-10 mx-auto my-6 lg:my-12 lg:container focus:outline-none"
                 id="visualisations-wrapper"
+                role="region"
+                aria-label="Charts"
+                tabIndex={-1}
             >
+                {/* Read out once the charts have their data */}
+                <LiveAnnouncement message={datasetStatus === 'ready' ? 'Charts loaded' : ''} />
+
+                {datasetStatus === 'failed' && retryDataset && (
+                    <LoadFailed
+                        title="The charts couldn't be loaded"
+                        message="We couldn't load the data for these charts. Please try again in a moment."
+                        onRetry={retryCharts}
+                    />
+                )}
+
                 <div className={`${gridClasses} mt-6`}>
                     <div id="disease" className={gridClasses}>
                         <GrantsByDiseaseCard outbreak={outbreak} />

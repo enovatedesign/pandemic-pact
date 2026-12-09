@@ -29,6 +29,7 @@ export default function GrantsPerResearchCategoryByRegion() {
         grants: globalGrants,
         completeDataset: dataset,
         filters: selectedFilters,
+        datasetStatus = 'ready',
     } = useContext(GlobalFilterContext)
 
     const [selectedResearchCategories, setSelectedResearchCategories] = useState<string[]>([])
@@ -99,7 +100,8 @@ export default function GrantsPerResearchCategoryByRegion() {
             .every(dataPoint => dataPoint === 0)
     })
 
-    if (allRegionsHaveZeroGrants) chartData = grantsPerResearchCategoryByRegionFallback
+    // Not until the data is ready, so the filter row above the chart is already there.
+    if (allRegionsHaveZeroGrants && datasetStatus === 'ready') chartData = grantsPerResearchCategoryByRegionFallback
     
     const responsiveContainerWrapperClasses = [
         'w-full',

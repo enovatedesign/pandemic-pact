@@ -27,7 +27,8 @@ interface Props {
     searchParameters: CtSearchParameters
     setSearchParameters: (searchParameters: Partial<CtSearchParameters>) => void
     isLoading: boolean
-    totalHits: number
+    /** `null` when the search failed, so there's no total to show. */
+    totalHits: number | null
     searchRequestBody: CtSearchRequestBody
 }
 
@@ -246,7 +247,7 @@ export default function ClinicalTrialsSearchInput({
                 </section>
 
                 <div className="flex flex-col md:flex-row gap-4 justify-between md:items-center">
-                    <p className="text-secondary flex flex-row items-center gap-2 uppercase">
+                    <p className={`text-secondary flex flex-row items-center gap-2 uppercase ${totalHits === null ? 'invisible' : ''}`}>
                         <span className="whitespace-nowrap">
                             {searchParameters.q
                                 ? 'Total Hits:'
@@ -256,7 +257,7 @@ export default function ClinicalTrialsSearchInput({
                             <LoadingSpinner className="w-5 h-5 animate-spin shrink-0" />
                         ) : (
                             <span className="px-2 bg-primary-lightest rounded-lg font-bold text-secondary">
-                                {totalHits.toLocaleString()}
+                                {totalHits?.toLocaleString()}
                             </span>
                         )}
                     </p>

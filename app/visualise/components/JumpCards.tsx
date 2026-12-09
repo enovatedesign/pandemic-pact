@@ -11,7 +11,8 @@ interface Props {
 
 /**
  * Desktop-only row of jump cards that anchor-link down to each visualisation.
- * Shared by the grants and clinical-trials visualise pages.
+ * Shared by the grants and clinical-trials visualise pages. They don't depend
+ * on the page's data, so the loading skeleton shows them as they are.
  */
 const JumpCards = ({
     items,
@@ -28,6 +29,7 @@ const JumpCards = ({
                         entry={{ title: item.title, summary: item.summary, url: item.url }}
                         tags={false}
                         image={item.image}
+                        appearInPlace
                         animatedIcon={
                             item.url ? <ChevronDownIcon className="w-6 h-6" /> : undefined
                         }

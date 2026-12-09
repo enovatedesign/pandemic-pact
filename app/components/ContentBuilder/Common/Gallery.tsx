@@ -22,7 +22,7 @@ interface Props {
 interface ImageProps {
     width: number,
     height: number,
-    altText: string,
+    altText?: string | null,
     url: string
 }
 
@@ -64,7 +64,7 @@ const Gallery = ({images, autoplayState, thumbnailsOnlyState}: Props) => {
                                                 src={image.url}
                                                 height={image.height}
                                                 width={image.width}
-                                                alt={image.altText}
+                                                alt={image.altText ?? ''}
                                                 className='w-full'
                                             />
                                         </SwiperSlide>
@@ -91,7 +91,7 @@ const Gallery = ({images, autoplayState, thumbnailsOnlyState}: Props) => {
                                                 src={image.url}
                                                 height={image.height}
                                                 width={image.width}
-                                                alt={image.altText}
+                                                alt={image.altText ?? ''}
                                                 className="w-full"
                                             />
                                         </SwiperSlide>
@@ -120,7 +120,7 @@ const Gallery = ({images, autoplayState, thumbnailsOnlyState}: Props) => {
                                                 src={image.url}
                                                 height={image.height}
                                                 width={image.width}
-                                                alt={image.altText}
+                                                alt={image.altText ?? ''}
                                                 className="cursor-pointer mx-auto shadow-lg transition duration-300 overflow-hidden bg-gray-200"
                                             />
                                         </SwiperSlide>

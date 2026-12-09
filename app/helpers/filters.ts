@@ -1,3 +1,4 @@
+import type { DatasetStatus } from '../hooks/useDataset'
 import { createContext } from 'react'
 import { every } from 'lodash'
 import { FixedSelectOptions, PolicyRoadmapEntryTypeHandle } from './types'
@@ -450,6 +451,10 @@ export const GlobalFilterContext = createContext<{
     filters: Filters
     grants: any[]
     completeDataset: any[]
+    /** Until the page's dataset is ready, chart cards hold their chart area. */
+    datasetStatus?: DatasetStatus
+    /** Fetches the page's dataset again after it failed to load. */
+    retryDataset?: () => void
 }>({
     filters: emptyFilters(),
     grants: [],

@@ -26,7 +26,7 @@ export default function Categories({
     categoryField,
     setSelectedCategory,
 }: Props) {
-    const { grants } = useContext(GlobalFilterContext)
+    const { grants, datasetStatus = 'ready' } = useContext(GlobalFilterContext)
 
     const { brightColours, dimColours } = getColoursByField(categoryField)
 
@@ -42,7 +42,9 @@ export default function Categories({
         [grants, categories, categoryField],
     )
     
-    const chartDataIsNotAvailable = isChartDataUnavailable(chartData)
+    // Until the data is ready, every category shows at zero, so the list is
+    // already its full length; the blurred sample is for filters with no results.
+    const chartDataIsNotAvailable = datasetStatus === 'ready' && isChartDataUnavailable(chartData)
     
     if (chartDataIsNotAvailable) chartData = categoriesAndSubCategoriesFallback
     
