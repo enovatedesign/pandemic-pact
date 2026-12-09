@@ -9,9 +9,11 @@ import { throttle, debounce } from 'lodash'
  *
  * - On narrow viewports (< 1024px) the bar is always available.
  * - On wider viewports it appears once the user has scrolled past the threshold.
+ *
+ * `null` until the viewport has been measured after mount.
  */
-export function useScrollJumpBarVisibility(scrollThreshold = 1000): boolean {
-    const [visible, setVisible] = useState(false)
+export function useScrollJumpBarVisibility(scrollThreshold = 1000): boolean | null {
+    const [visible, setVisible] = useState<boolean | null>(null)
 
     useEffect(() => {
         const handleResize = () => {

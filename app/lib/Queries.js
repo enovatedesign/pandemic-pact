@@ -96,7 +96,9 @@ export const contentBuilderQuery = `
               url
               width
               height
-              alt
+              ... on contentAssets_Asset {
+                altText
+              }
             }
           }
           ... on page_Entry {
@@ -107,7 +109,9 @@ export const contentBuilderQuery = `
               url
               width
               height
-              alt
+              ... on contentAssets_Asset {
+                altText
+              }
             }
           }
         }
@@ -124,7 +128,9 @@ export const contentBuilderQuery = `
               url
               width
               height
-              alt
+              ... on contentAssets_Asset {
+                altText
+              }
             }
           }
         }
@@ -327,7 +333,9 @@ export const contentBuilderQuery = `
               width
               url
               height
-              alt
+              ... on contentAssets_Asset {
+                altText
+              }
             }
           }
         }
@@ -491,6 +499,7 @@ export const contentBuilderQuery = `
         }
       }
       ... on jumpCards_Entry {
+        id
         typeHandle
         jumpCards {
           ... on jumpCardsBlock_Entry {
@@ -500,7 +509,9 @@ export const contentBuilderQuery = `
               width
               height
               url
-              alt
+              ... on contentAssets_Asset {
+                altText
+              }
             }
             jumpCardId
           }

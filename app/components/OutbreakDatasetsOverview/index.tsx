@@ -4,6 +4,7 @@ import { sumBy } from 'lodash'
 
 import LoadingSpinner from '../LoadingSpinner'
 import { DatasetKey } from '../../helpers/datasets'
+import type { DatasetStatus } from '../../hooks/useDataset'
 import { dollarValueFormatter } from '../../helpers/value-formatters'
 import { defaultProseClasses } from '../../helpers/prose-classes'
 
@@ -12,11 +13,14 @@ const recruitingStatusCode = '2'
 interface Props {
     grants: any[]
     trials: any[]
-    loading: boolean
+    statuses: Record<DatasetKey, DatasetStatus>
 }
 
 /** Both of an outbreak page's datasets side by side, ahead of the switch that picks one. */
-export default function OutbreakDatasetsOverview({ grants, trials, loading }: Props) {
+export default function OutbreakDatasetsOverview({ grants, trials, statuses }: Props) {
+    // Both sides fill in together, once neither is still loading.
+    const loading = Object.values(statuses).includes('loading')
+
     const stats: {
         dataset: DatasetKey
         heading: string
@@ -79,6 +83,11 @@ export default function OutbreakDatasetsOverview({ grants, trials, loading }: Pr
                                             <>
                                                 <LoadingSpinner className="size-8 animate-spin text-secondary" aria-hidden="true" />
                                                 <span className="sr-only">Loading</span>
+                                            </>
+                                        ) : statuses[dataset] === 'failed' ? (
+                                            <>
+                                                <span aria-hidden="true">–</span>
+                                                <span className="sr-only">Unavailable</span>
                                             </>
                                         ) : (
                                             value

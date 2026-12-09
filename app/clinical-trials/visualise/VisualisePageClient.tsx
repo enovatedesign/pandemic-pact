@@ -1,13 +1,13 @@
 'use client'
 
-import { Suspense, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 
+import SharedFiltersLoader from '@/app/visualise/components/SharedFiltersLoader'
 import Layout from '../../components/Layout'
 import { GlobalFilterContext } from '../../helpers/filters'
 import { AnnouncementProps } from '../../helpers/types'
 import { ShareableStateContext } from '../../helpers/share'
 import useClinicalTrialsDataset from '../../hooks/useClinicalTrialsDataset'
-import useSharedVisualiseState from '../../hooks/useSharedVisualiseState'
 
 import JumpCards from '../../visualise/components/JumpCards'
 import ScrollJumpBar from '../../visualise/components/ScrollJumpBar'
@@ -20,9 +20,7 @@ interface Props {
     announcements: AnnouncementProps[]
 }
 
-function VisualisePageClientComponent({ title, summary, announcements }: Props) {
-    const { sharedState } = useSharedVisualiseState()
-
+export default function VisualisePageClient({ title, summary, announcements }: Props) {
     const {
         pageDataset,
         globallyFilteredDataset,
@@ -30,17 +28,10 @@ function VisualisePageClientComponent({ title, summary, announcements }: Props) 
         setSelectedFilters,
         excludeLinkedTrials,
         setExcludeLinkedTrials,
+        datasetStatus,
+        retryDataset,
         sidebar,
     } = useClinicalTrialsDataset()
-
-    useEffect(() => {
-        if (!sharedState) {
-            return
-        }
-
-        setSelectedFilters(sharedState.filters)
-        setExcludeLinkedTrials(Boolean(sharedState.shareableState.excludeLinkedTrials))
-    }, [sharedState, setSelectedFilters, setExcludeLinkedTrials])
 
     // "Exclude linked trials" isn't part of the filter set, so it has to be
     // handed to the share button separately to survive a share link.
@@ -55,8 +46,17 @@ function VisualisePageClientComponent({ title, summary, announcements }: Props) 
                 filters: selectedFilters,
                 grants: globallyFilteredDataset,
                 completeDataset: pageDataset,
+                datasetStatus,
+                retryDataset,
             }}
         >
+            <SharedFiltersLoader
+                onSharedState={sharedState => {
+                    setSelectedFilters(sharedState.filters)
+                    setExcludeLinkedTrials(Boolean(sharedState.shareableState.excludeLinkedTrials))
+                }}
+            />
+
             <ShareableStateContext.Provider value={shareableState}>
                 <Layout
                     title={title}
@@ -75,13 +75,5 @@ function VisualisePageClientComponent({ title, summary, announcements }: Props) 
                 </Layout>
             </ShareableStateContext.Provider>
         </GlobalFilterContext.Provider>
-    )
-}
-
-export default function VisualisePageClient(props: Props) {
-    return (
-        <Suspense fallback={<div>Loading...</div>}>
-            <VisualisePageClientComponent {...props} />
-        </Suspense>
     )
 }

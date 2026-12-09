@@ -8,10 +8,12 @@ import {
 } from '../helpers/filters'
 import ExportMenu, { SubsetExport } from './ExportMenu/ExportMenu'
 import InfoModal from './InfoModal'
-import { useInView, animated } from '@react-spring/web'
+import { animated } from '@react-spring/web'
 import LogoInverted from './LogoInverted'
 import NumberOfActiveFilters from './NumberOfActiveFilters'
 import { ImageExportContext, ImageExportPreparer } from '../helpers/image-export'
+import useEntranceAnimation from '../hooks/useEntranceAnimation'
+import SkeletonBlock from './SkeletonBlock'
 
 interface Props {
     id: string
@@ -58,7 +60,9 @@ export default function VisualisationCard({
     dataset,
     dataExport = true,
 }: Props) {
-    const { filters } = useContext(GlobalFilterContext)
+    const { filters, datasetStatus = 'ready' } = useContext(GlobalFilterContext)
+
+    const dataReady = datasetStatus === 'ready'
 
     const numberOfActiveFilters = countActiveFilters(filters)
 
@@ -81,21 +85,7 @@ export default function VisualisationCard({
         },
     }), [])
 
-    const [ref, springs] = useInView(
-        () => ({
-            from: {
-                opacity: 0,
-                y: 100,
-            },
-            to: {
-                opacity: 1,
-                y: 0,
-            },
-        }),
-        {
-            once: true,
-        },
-    )
+    const [ref, springs] = useEntranceAnimation<HTMLDivElement>()
 
     const toolTipFilters = Object.entries(filters)
         .filter(([_, filter]) => filter.values.length > 0)
@@ -108,7 +98,10 @@ export default function VisualisationCard({
     return (
         <ImageExportContext.Provider value={imageExportContext}>
             <animated.div id={id} ref={ref} style={springs} className="relative z-0 hover:z-50">
-                <div className="visualisation-card-wrapper flex flex-col items-start gap-y-6 h-full w-full bg-white p-6 lg:p-10 border-y-2 border-gray-200 lg:rounded-xl lg:border-2 relative">
+                <div
+                    className="visualisation-card-wrapper flex flex-col items-start gap-y-6 h-full w-full bg-white p-6 lg:p-10 border-y-2 border-gray-200 lg:rounded-xl lg:border-2 relative"
+                    aria-busy={datasetStatus === 'loading' || undefined}
+                >
                     <div className="flex flex-col items-start gap-y-6">
                         <div className={logos ? 'w-full flex flex-col-reverse items-start gap-6 md:flex-row md:justify-between' : undefined}>
                             <div className="mr-16 z-10">
@@ -149,58 +142,77 @@ export default function VisualisationCard({
                         )}
                     </div>
 
-                    {children}
+                    {/*
+                      * Until the data is ready, the chart renders hidden with no
+                      * data, so the card already takes up its own room, and a
+                      * placeholder shows over it instead of a "no data" message.
+                      * It pulses while loading and holds still if the load failed.
+                      */}
+                    <div className={`relative w-full flex flex-col items-start gap-y-6 ${dataReady ? '' : 'invisible'}`}>
+                        {!dataReady && (
+                            <div className={`visible absolute inset-0 ${datasetStatus === 'loading' ? 'motion-safe:animate-pulse' : ''}`}>
+                                <SkeletonBlock className="h-full rounded-xl" />
 
-                    {tabs && tabs[selectedTabIndex].content}
-
-                    <div
-                        className={`ignore-in-image-export w-full flex ${
-                            !tabs
-                                ? 'flex-col items-center md:flex-row-reverse md:justify-between'
-                                : 'flex-col-reverse md:flex-row-reverse md:justify-between'
-                        } gap-y-4 justify-between items-center md:gap-y-0`}
-                    >
-                        <ExportMenu
-                            chartSelector={`#${id}`}
-                            imageFilename={id}
-                            filenameToFetch={filenameToFetch}
-                            filteredFileName={filteredFileName}
-                            filterIdKey={dataset === 'clinical-trials' ? 'TrialID' : 'GrantID'}
-                            subsetExport={tabs?.[selectedTabIndex]?.subsetExport}
-                            dataExport={dataExport}
-                        />
-
-                        {tabs && (
-                            <div className="flex flex-col items-center md:flex-row gap-2">
-                                {tabPrefixLabel && <p>{tabPrefixLabel}</p>}
-
-                                <TabGroup onChange={setSelectedTabIndex}>
-                                    <TabList className="flex text-center gap-x-1 rounded-lg bg-gray-100 p-1">
-                                        {tabs.map(({ tab }, index) => (
-                                            <Tab
-                                                key={`${id}-tab-${index}`}
-                                                className={({ selected }) => `
-                                                    w-full rounded-md px-2 py-1 text-sm font-medium leading-5
-                                                    ${
-                                                        selected
-                                                            ? 'bg-brand-teal-700 text-white shadow cursor-default'
-                                                            : 'hover:bg-gray-200 text-gray-600 hover:text-gray-600'
-                                                    }
-                                                `}
-                                            >
-                                                <div className="flex items-center">
-                                                    <tab.icon className="w-5 h-5" />
-
-                                                    <span className="ml-2 whitespace-nowrap">
-                                                        {tab.label}
-                                                    </span>
-                                                </div>
-                                            </Tab>
-                                        ))}
-                                    </TabList>
-                                </TabGroup>
+                                {/* Read where the chart will be, so the card isn't silently empty */}
+                                <span className="sr-only">
+                                    {datasetStatus === 'loading' ? 'Loading chart…' : "This chart couldn't be loaded."}
+                                </span>
                             </div>
                         )}
+
+                        {children}
+
+                        {tabs && tabs[selectedTabIndex].content}
+
+                        <div
+                            className={`ignore-in-image-export w-full flex ${
+                                !tabs
+                                    ? 'flex-col items-center md:flex-row-reverse md:justify-between'
+                                    : 'flex-col-reverse md:flex-row-reverse md:justify-between'
+                            } gap-y-4 justify-between items-center md:gap-y-0`}
+                        >
+                            <ExportMenu
+                                chartSelector={`#${id}`}
+                                imageFilename={id}
+                                filenameToFetch={filenameToFetch}
+                                filteredFileName={filteredFileName}
+                                filterIdKey={dataset === 'clinical-trials' ? 'TrialID' : 'GrantID'}
+                                subsetExport={tabs?.[selectedTabIndex]?.subsetExport}
+                                dataExport={dataExport}
+                            />
+
+                            {tabs && (
+                                <div className="flex flex-col items-center md:flex-row gap-2">
+                                    {tabPrefixLabel && <p>{tabPrefixLabel}</p>}
+
+                                    <TabGroup onChange={setSelectedTabIndex}>
+                                        <TabList className="flex text-center gap-x-1 rounded-lg bg-gray-100 p-1">
+                                            {tabs.map(({ tab }, index) => (
+                                                <Tab
+                                                    key={`${id}-tab-${index}`}
+                                                    className={({ selected }) => `
+                                                        w-full rounded-md px-2 py-1 text-sm font-medium leading-5
+                                                        ${
+                                                            selected
+                                                                ? 'bg-brand-teal-700 text-white shadow cursor-default'
+                                                                : 'hover:bg-gray-200 text-gray-600 hover:text-gray-600'
+                                                        }
+                                                    `}
+                                                >
+                                                    <div className="flex items-center">
+                                                        <tab.icon className="w-5 h-5" />
+
+                                                        <span className="ml-2 whitespace-nowrap">
+                                                            {tab.label}
+                                                        </span>
+                                                    </div>
+                                                </Tab>
+                                            ))}
+                                        </TabList>
+                                    </TabGroup>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {footnote && (

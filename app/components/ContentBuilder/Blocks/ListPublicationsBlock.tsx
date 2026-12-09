@@ -9,6 +9,7 @@ import { fetchTotalSectionEntries } from "../../../helpers/cms-sections"
 import BlockWrapper from "../BlockWrapper"
 import Card from "../Common/Card"
 import Pagination from "../Common/Pagination"
+import CardGridSkeleton from "../Common/CardGridSkeleton"
 import { defaultProseClasses } from '@/app/helpers/prose-classes'
 import { ExternalLinkIcon, ChevronRightIcon } from '@heroicons/react/outline'
 
@@ -29,6 +30,12 @@ type PublicationEntry = {
     typeHandle: string,
     uri: string,
 }
+
+const PublicationsHeading = ({ heading }: { heading: string }) => heading ? (
+    <div className={defaultProseClasses({ customClasses: 'text-center mb-12' })}>
+        <h2 dangerouslySetInnerHTML={{ __html: heading }}></h2>
+    </div>
+) : null
 
 type Props = {
     block: {
@@ -143,20 +150,11 @@ const ListPublicationsBlockComponent = ({block}: Props) => {
         }
     }, [customEntries, customEntries?.length, firstItemIndex, lastItemIndex, limit, pageParam, paginate])
 
-    const headingMarkup = heading ? (
-        <div className={defaultProseClasses({ customClasses: 'text-center mb-12' })}>
-            <h2 dangerouslySetInnerHTML={{ __html: heading }}></h2>
-        </div>
-    ) : null
+    const headingMarkup = <PublicationsHeading heading={heading} />
 
     return (
         isLoading ? (
-            <BlockWrapper>
-                {headingMarkup}
-                <p>
-                    Loading Publications...
-                </p>
-            </BlockWrapper>
+            <ListPublicationsSkeleton heading={heading} limit={limit} />
         ) : paginate && paginatedEntries && paginatedEntries.length > 0 ? (
             <BlockWrapper>
                 {headingMarkup}
@@ -191,8 +189,19 @@ const ListPublicationsBlockComponent = ({block}: Props) => {
     )
 }
 
+const ListPublicationsSkeleton = ({ heading, limit }: { heading: string, limit: number }) => (
+    <BlockWrapper>
+        <PublicationsHeading heading={heading} />
+        <CardGridSkeleton count={limit} />
+    </BlockWrapper>
+)
+
 const ListPublicationsBlock = (props: Props) => (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+        fallback={
+            <ListPublicationsSkeleton heading={props.block.heading} limit={props.block.limit} />
+        }
+    >
         <ListPublicationsBlockComponent {...props} />
     </Suspense>
 )

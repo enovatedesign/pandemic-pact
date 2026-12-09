@@ -6,6 +6,7 @@ import { useInView, animated } from '@react-spring/web'
 import ConditionalWrapper from "../../ConditionalWrapper"
 import { Fragment } from "react"
 import dayjs from 'dayjs'
+import useEntranceAnimation from '../../../hooks/useEntranceAnimation'
 
 type Props = {
     entry: any,
@@ -13,7 +14,7 @@ type Props = {
     animatedIcon?: ReactNode,
     cardBottomContent?: ReactNode
     image?: {
-        altText: string,
+        altText?: string | null,
         url: string, 
         width: number,
         height: number,
@@ -21,6 +22,12 @@ type Props = {
     hover?: boolean,
     customImageClasses?: string,
     fallbackImageAspectRatio?: string
+    /**
+     * Render visible from the first paint and stay put if on screen, only
+     * animating in when scrolled to. For cards that a loading skeleton shows
+     * before its page's JavaScript runs.
+     */
+    appearInPlace?: boolean
 }
 
 const CardBottomContent = ({ cardBottomContent }: { cardBottomContent?: ReactNode }) => {
@@ -38,7 +45,8 @@ const Card = ({
     cardBottomContent, 
     image, 
     customImageClasses = "w-full",
-    fallbackImageAspectRatio = "aspect-[16/10]"
+    fallbackImageAspectRatio = "aspect-[16/10]",
+    appearInPlace = false,
 }: Props) => {
     const {
         index,
@@ -64,7 +72,7 @@ const Card = ({
         (url || uri) ? 'hover:shadow-lg transition-shadow duration-300' : ''
     ].join(' ')
 
-    const [ref, springs] = useInView(
+    const inViewEntrance = useInView(
         () => ({
             from: {
                 opacity: 0,
@@ -79,6 +87,10 @@ const Card = ({
             once: true,
         }
     )
+
+    const inPlaceEntrance = useEntranceAnimation<HTMLElement>()
+
+    const [ref, springs] = appearInPlace ? inPlaceEntrance : inViewEntrance
     
     return (
         <animated.article key={index} 
@@ -100,7 +112,9 @@ const Card = ({
                         {cardImage?.url ? (
                             <Image 
                                 src={cardImage.url}
-                                alt={cardImage.altText}
+                                // Thumbnails sit beside the card's title, so one without
+                                // alt text entered in Craft is treated as decorative.
+                                alt={cardImage.altText ?? ''}
                                 width={cardImage.width}
                                 height={cardImage.height}
                                 className={customImageClasses}

@@ -20,7 +20,7 @@ export interface CardEntryProps {
         url: string,
         width: number,
         height: number,
-        alt: string,
+        altText?: string | null,
     }
 }
 

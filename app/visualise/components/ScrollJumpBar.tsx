@@ -25,11 +25,24 @@ const ScrollJumpBar = ({ items, actions }: Props) => {
 
     if (!hasLinkableItems) return null
 
+    const className = 'sticky w-full z-20 top-0 backdrop-blur-sm bg-primary-lighter/75'
+
+    // Before the viewport is known (the server render and first paint), CSS
+    // shows the bar on narrow screens, where it's always on, so it's there from
+    // the start rather than opening and pushing the page down once it loads.
+    if (visible === null) {
+        return (
+            <div className={`${className} hidden max-lg:block`}>
+                <JumpMenu items={items} actions={actions} />
+            </div>
+        )
+    }
+
     return (
         <AnimateHeight
             duration={300}
             height={visible ? 'auto' : 0}
-            className="sticky w-full z-20 top-0 backdrop-blur-sm bg-primary-lighter/75"
+            className={className}
         >
             <JumpMenu items={items} actions={actions} />
         </AnimateHeight>

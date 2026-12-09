@@ -34,7 +34,7 @@ export default function AllSubCategories({
     numberCategoryLabels = false,
     renderLabelPrefix,
 }: Props) {
-    const { grants } = useContext(GlobalFilterContext)
+    const { grants, datasetStatus = 'ready' } = useContext(GlobalFilterContext)
     
     const [subCategoriesGroupedByParent, subCategories] = useMemo(() => {
         let categories =
@@ -84,20 +84,21 @@ export default function AllSubCategories({
 
     const { brightColours, dimColours } = getColoursByField(subcategoryField)
     
+    // Categories without data are hidden, but not until the data is ready, when
+    // every one shows at zero so the list is already its full length.
+    const isHidden = (subCategoryData: BarListData) =>
+        datasetStatus === 'ready' && isChartDataUnavailable(subCategoryData)
+
     let excludedParents: string[] = []
 
     subCategoriesGroupedByParent.forEach((subCategory) => {
-        if (isChartDataUnavailable(subCategory.subCategoryData)) {
+        if (isHidden(subCategory.subCategoryData)) {
             excludedParents.push(subCategory.categoryLabel)
         }
     })
 
-    const filteredSubCategoriesGroupedByParent = useMemo(() => {
-        return subCategoriesGroupedByParent
-            .filter(
-                subCategory => !isChartDataUnavailable(subCategory.subCategoryData)
-            )
-    }, [subCategoriesGroupedByParent])
+    const filteredSubCategoriesGroupedByParent = subCategoriesGroupedByParent
+        .filter(subCategory => !isHidden(subCategory.subCategoryData))
     
     const backToParentButtonLabel = excludedParents.length === 0 
         ? 'Viewing All Sub-Categories'

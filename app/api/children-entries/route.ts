@@ -38,7 +38,9 @@ export async function POST(request: NextRequest) {
                             uri
                             thumbnailImage @transform(transform: "c480x300") {
                                 url
-                                alt
+                                ... on contentAssets_Asset {
+                                  altText
+                                }
                                 width
                                 height
                             }
