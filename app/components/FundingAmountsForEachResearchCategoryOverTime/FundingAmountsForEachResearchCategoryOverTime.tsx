@@ -150,6 +150,7 @@ export default function FundingAmountsForEachResearchCategoryOverTimeCard() {
                     label="Research Categories"
                     selectedOptions={selectedResearchCategories}
                     setSelectedOptions={setSelectedResearchCategories}
+                    preloadedOptions={researchCategoryOptions}
                     className="max-w-xs ignore-in-image-export"
                 />
 

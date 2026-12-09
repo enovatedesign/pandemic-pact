@@ -3,7 +3,7 @@
 import mastheadStyles from '../css/components/masthead.module.css'
 import '../css/components/sidebar.css'
 
-import { isValidElement, useState, useEffect, ReactNode, Fragment } from 'react'
+import { useState, useEffect, ReactNode, Fragment } from 'react'
 import { useSpring, animated } from '@react-spring/web'
 import { AdjustmentsIcon, ShieldExclamationIcon } from '@heroicons/react/outline'
 
@@ -17,6 +17,11 @@ import ShareButton from './ShareButton'
 import { AnnouncementProps } from '../helpers/types'
 import Announcement from './ContentBuilder/Common/Announcement'
 import useScrollLock from '../hooks/useScrollLock'
+
+// Markup passed in from a server component can arrive as a lazy reference
+// during SSR, which `isValidElement` doesn't recognise, so the server and client
+// would wrap it differently. Only plain text needs wrapping.
+const isMarkup = (node: ReactNode) => typeof node === 'object' && node !== null
 
 type Props = {
     sidebar?: {
@@ -44,12 +49,21 @@ const Layout = ({
     announcements,
     mastheadStyle = 'visualise'
 }: Props) => {
-    const [animateImmediately, setAnimateImmediately] = useState(true);
-
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const [showMobileNav, setShowMobileNav] = useState(false)
     const [showClosedContent, setShowClosedContent] = useState(false)
+
+    // Whether the sidebar should start open depends on the window width, which
+    // isn't known until the effect below runs. Until then, CSS opens it on wide
+    // screens so the server-rendered page (and its loading skeleton) already
+    // matches, rather than it opening once the page's JavaScript has loaded.
+    const [sidebarResolved, setSidebarResolved] = useState(false)
+    const openOnWideScreens = !sidebarResolved
+
+    // The sidebar snaps to its starting state, and only animates once the
+    // visitor opens or closes it.
+    const [animateSidebar, setAnimateSidebar] = useState(false)
 
     useScrollLock(showMobileNav)
 
@@ -58,10 +72,7 @@ const Layout = ({
         config: { 
             duration: 200
         },
-        immediate: animateImmediately,
-        onRest: () => {
-            if (animateImmediately) setAnimateImmediately(false)
-        }
+        immediate: !animateSidebar,
     }
 
     const transformAnimationProps = useSpring({
@@ -76,14 +87,11 @@ const Layout = ({
 
     const opacityAnimationProps = useSpring({
         opacity: sidebarOpen ? 1 : 0,
-        delay: sidebarOpen ? 200 : 0,
+        delay: animateSidebar && sidebarOpen ? 200 : 0,
         config: { 
             duration: 200
         },
-        immediate: animateImmediately,
-        onRest: () => {
-            if (animateImmediately) setAnimateImmediately(false)
-        }
+        immediate: !animateSidebar,
     })
 
     let optionalUtilityBarAttributes = null
@@ -99,11 +107,14 @@ const Layout = ({
         const isDesktop = window.innerWidth >= 1280 // Tailwind CSS breakpoint for xl
         setSidebarOpen(isDesktop)
         setShowClosedContent(isDesktop)
-
-        if (!isDesktop) {
-            setAnimateImmediately(false)
-        }
+        setSidebarResolved(true)
     }, [])
+
+    useEffect(() => {
+        if (sidebarResolved) {
+            setAnimateSidebar(true)
+        }
+    }, [sidebarResolved])
     return (
         <>
             <div id="skiplink-container">
@@ -127,13 +138,14 @@ const Layout = ({
                 <div className={`${sidebar && 'flex'}`}>
                     {sidebar && (
                         <animated.aside
-                            className={`fixed left-0 inset-y-0 -translate-x-full z-[60] bg-secondary border-r border-primary/25 lg:relative lg:!transform-none sidebar ${sidebarOpen ? 'open' : 'closed'}`}
+                            className={`fixed left-0 inset-y-0 -translate-x-full z-[60] bg-secondary border-r border-primary/25 lg:relative lg:!transform-none sidebar ${openOnWideScreens ? '' : sidebarOpen ? 'open' : 'closed'}`}
                             style={transformAnimationProps}
                         >
                             <div className="sticky top-0 flex flex-col bg-gradient-to-t from-primary/25 text-white h-d-screen">
                                 <div className={`
                                     hidden p-6 lg:flex gap-6 text-primary
                                     ${sidebarOpen ? 'justify-between items-center' : 'flex-col'}
+                                    ${openOnWideScreens ? 'xl:flex-row xl:justify-between xl:items-center' : ''}
                                 `}>
                                     <button
                                         onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -156,10 +168,13 @@ const Layout = ({
                                         sidebarOpen
                                             ? 'overflow-y-auto'
                                             : 'overflow-y-hidden'
-                                    }`}
+                                    } ${openOnWideScreens ? 'xl:!w-[400px] xl:!overflow-y-auto' : ''}`}
                                     style={widthAnimationProps}
                                 >
-                                    <animated.div style={opacityAnimationProps}>
+                                    <animated.div
+                                        style={opacityAnimationProps}
+                                        className={openOnWideScreens ? 'xl:!opacity-100' : undefined}
+                                    >
                                         <div className="sidebar-open-content">
                                             {sidebar.openContent}
                                         </div>
@@ -198,7 +213,7 @@ const Layout = ({
                                                             />
                                                         )}
                                                         
-                                                        {isValidElement(title) ? title : (
+                                                        {isMarkup(title) ? title : (
                                                             <PageTitle>
                                                                 {title}
                                                             </PageTitle>
@@ -207,7 +222,7 @@ const Layout = ({
 
                                                     {showSummary && (
                                                         <Fragment>
-                                                            {isValidElement(summary) ? summary : (
+                                                            {isMarkup(summary) ? summary : (
                                                                 <p className="mt-2 text-white opacity-50 lg:text-xl">
                                                                     {summary}
                                                                 </p>

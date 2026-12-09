@@ -9,6 +9,7 @@ import { CardEntryProps, CardEntriesProps } from "@/app/helpers/types"
 import BlockWrapper from "../BlockWrapper"
 import Card from "../Common/Card"
 import Pagination from "../Common/Pagination"
+import CardGridSkeleton from "../Common/CardGridSkeleton"
 import { ChevronRightIcon } from "@heroicons/react/outline"
 
 interface ListContentNewsProps {
@@ -92,11 +93,7 @@ const ListContentNewsBlockComponent = ({ block }: ListContentNewsProps) => {
     
     return (
         isLoading ? (
-            <BlockWrapper>
-                <p>
-                    Loading News Articles...
-                </p>
-            </BlockWrapper>
+            <ListContentNewsSkeleton limit={limit} />
         ) : paginate && paginatedEntries && paginatedEntries.length > 0 ? (
             <BlockWrapper>
                 <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 !list-none">
@@ -143,8 +140,14 @@ const ListContentNewsBlockComponent = ({ block }: ListContentNewsProps) => {
     )
 }
 
+const ListContentNewsSkeleton = ({ limit }: { limit: number }) => (
+    <BlockWrapper>
+        <CardGridSkeleton count={limit} />
+    </BlockWrapper>
+)
+
 const ListContentNewsBlock = (props: ListContentNewsProps) => (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<ListContentNewsSkeleton limit={props.block.limit} />}>
         <ListContentNewsBlockComponent {...props} />
     </Suspense>
 )

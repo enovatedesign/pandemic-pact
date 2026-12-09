@@ -295,7 +295,13 @@ export async function searchRequest(
     return fetch(`/api/search/grants/${endpoint}`, {
         method: 'POST',
         body: JSON.stringify(body),
-    }).then(response => response.json())
+    }).then(response => {
+        if (!response.ok) {
+            throw new Error(`Search request failed: ${response.status} ${response.statusText}`)
+        }
+
+        return response.json()
+    })
 }
 
 export function queryOrFiltersAreSet(searchRequestBody: SearchRequestBody) {

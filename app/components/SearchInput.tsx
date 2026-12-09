@@ -24,7 +24,8 @@ interface Props {
     searchParameters: SearchParameters
     setSearchParameters: (searchParameters: Partial<SearchParameters>) => void
     isLoading: boolean
-    totalHits: number
+    /** `null` when the search failed, so there's no total to show. */
+    totalHits: number | null
     searchRequestBody: any
 }
 
@@ -251,7 +252,7 @@ export default function SearchInput({
                 </section>
 
                 <div className="flex flex-col md:flex-row gap-4 justify-between md:items-center">
-                    <p className="text-secondary flex flex-row items-center gap-2 uppercase">
+                    <p className={`text-secondary flex flex-row items-center gap-2 uppercase ${totalHits === null ? 'invisible' : ''}`}>
                         <span className="whitespace-nowrap">
                             {searchParameters.q
                                 ? 'Total Hits:'
@@ -261,7 +262,7 @@ export default function SearchInput({
                             <LoadingSpinner className="w-5 h-5 animate-spin shrink-0" />
                         ) : (
                             <span className="px-2 bg-primary-lightest rounded-lg font-bold text-secondary">
-                                {totalHits.toLocaleString()}
+                                {totalHits?.toLocaleString()}
                             </span>
                         )}
                     </p>

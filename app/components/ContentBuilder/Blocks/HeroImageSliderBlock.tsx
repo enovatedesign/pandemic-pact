@@ -14,7 +14,7 @@ type Props = {
             slideHeading: string,
             slideText: string,
             slideImage: {
-                alt: string,
+                altText?: string | null,
                 url: string,
                 width: number,
                 height: number,
@@ -68,7 +68,7 @@ const HeroImageSliderBlock = ({block}: Props) => {
                                         src={image.url}
                                         width={image.width}
                                         height={image.height}
-                                        alt={image.alt}
+                                        alt={image.altText ?? ''}
                                         className="absolute inset-0 w-full h-full object-cover"
                                     />
 

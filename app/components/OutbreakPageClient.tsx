@@ -1,7 +1,7 @@
 'use client'
 
-import { ReactNode, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { ReactNode, startTransition, useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { SwitchHorizontalIcon } from '@heroicons/react/solid'
 
 import Layout from './Layout'
@@ -10,13 +10,13 @@ import { sidebarSummaryClasses, SidebarLoadingDataset } from './SidebarSummary'
 import DatasetSwitch from './DatasetSwitch'
 import OutbreakDatasetsOverview from './OutbreakDatasetsOverview'
 import { GlobalFilterContext } from '../helpers/filters'
-import { ShareableStateContext } from '../helpers/share'
+import { SharedState, ShareableStateContext } from '../helpers/share'
 import { DatasetKey } from '../helpers/datasets'
 import { AnnouncementProps, DiseaseLabel } from '../helpers/types'
 import useGrantsDataset from '../hooks/useGrantsDataset'
 import useClinicalTrialsDataset from '../hooks/useClinicalTrialsDataset'
-import useSharedVisualiseState from '../hooks/useSharedVisualiseState'
 
+import SharedFiltersLoader from '../visualise/components/SharedFiltersLoader'
 import VisualisationCardLinks from '../visualise/components/VisualisationCardLinks'
 import VisualisationJumpMenu from '../visualise/components/VisualisationJumpMenu'
 import ScrollJumpBar from '../visualise/components/ScrollJumpBar'
@@ -39,7 +39,7 @@ interface Props {
 
 const datasetParam = 'dataset'
 
-function OutbreakPageClientComponent({
+export default function OutbreakPageClient({
     title,
     summary,
     showSummary = true,
@@ -51,9 +51,8 @@ function OutbreakPageClientComponent({
     showClinicalTrials = false,
 }: Props) {
     const pathname = usePathname()
-    const params = useSearchParams()
 
-    const { sharedFiltersId, sharedState } = useSharedVisualiseState()
+    const [sharedFiltersId, setSharedFiltersId] = useState<string | null>(null)
 
     const grants = useGrantsDataset({
         outbreak: true,
@@ -69,12 +68,11 @@ function OutbreakPageClientComponent({
         totalsInfoIconText,
     })
 
-    // Read from the URL once, so a reload or a shared URL opens on the same tab.
-    const [dataset, setDatasetState] = useState<DatasetKey>(() =>
-        showClinicalTrials && params.get(datasetParam) === 'clinical-trials'
-            ? 'clinical-trials'
-            : 'grants',
-    )
+    const [dataset, setDatasetState] = useState<DatasetKey>('grants')
+
+    // Until the URL has been read, which dataset to show isn't known, so the
+    // charts keep their loading state rather than flash up awards first.
+    const [datasetRestored, setDatasetRestored] = useState(!showClinicalTrials)
 
     // Rendering a dataset's charts takes long enough to freeze the page, so the
     // switch responds at once and the charts follow from this deferred value,
@@ -86,7 +84,7 @@ function OutbreakPageClientComponent({
         (next: DatasetKey) => {
             setDatasetState(next)
 
-            const nextParams = new URLSearchParams(params.toString())
+            const nextParams = new URLSearchParams(window.location.search)
 
             if (next === 'grants') {
                 nextParams.delete(datasetParam)
@@ -99,19 +97,29 @@ function OutbreakPageClientComponent({
             // The native history API updates the URL without a router navigation.
             window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname)
         },
-        [params, pathname],
+        [pathname],
     )
+
+    // Read from the URL once, so a reload or a shared URL opens on the same tab.
+    // The page is prerendered without its query, so this arrives after the
+    // first render. As a transition the charts swap in one go, without the
+    // "switching" overlay a user's choice gets.
+    const restoreDataset = (searchParams: URLSearchParams) => {
+        startTransition(() => {
+            if (showClinicalTrials && searchParams.get(datasetParam) === 'clinical-trials') {
+                setDatasetState('clinical-trials')
+            }
+
+            setDatasetRestored(true)
+        })
+    }
 
     const { setSelectedFilters: setGrantsFilters } = grants
     const { setSelectedFilters: setTrialsFilters, setExcludeLinkedTrials } = trials
 
     // Share links written before trials were on outbreak pages carry no dataset,
     // and those filters are grants filters.
-    useEffect(() => {
-        if (!sharedState) {
-            return
-        }
-
+    const restoreSharedState = (sharedState: SharedState) => {
         if (showClinicalTrials && sharedState.shareableState.dataset === 'clinical-trials') {
             setTrialsFilters(sharedState.filters)
             setExcludeLinkedTrials(Boolean(sharedState.shareableState.excludeLinkedTrials))
@@ -119,9 +127,7 @@ function OutbreakPageClientComponent({
         } else {
             setGrantsFilters(sharedState.filters)
         }
-        // Restore once per loaded share link, not on every URL change setDataset tracks.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sharedState])
+    }
 
     const active = renderedDataset === 'clinical-trials' ? trials : grants
 
@@ -133,8 +139,10 @@ function OutbreakPageClientComponent({
             filters: active.selectedFilters,
             grants: active.globallyFilteredDataset,
             completeDataset: active.pageDataset,
+            datasetStatus: datasetRestored ? active.datasetStatus : 'loading' as const,
+            retryDataset: active.retryDataset,
         }),
-        [active.selectedFilters, active.globallyFilteredDataset, active.pageDataset],
+        [active.selectedFilters, active.globallyFilteredDataset, active.pageDataset, active.datasetStatus, active.retryDataset, datasetRestored],
     )
 
     const visualisations = useMemo(
@@ -163,6 +171,12 @@ function OutbreakPageClientComponent({
 
     return (
         <GlobalFilterContext.Provider value={filterContext}>
+            <SharedFiltersLoader
+                onSharedFiltersId={setSharedFiltersId}
+                onSharedState={restoreSharedState}
+                onSearchParams={restoreDataset}
+            />
+
             <ShareableStateContext.Provider value={shareableState}>
                 <Layout
                     title={title}
@@ -196,7 +210,10 @@ function OutbreakPageClientComponent({
                             <OutbreakDatasetsOverview
                                 grants={grants.pageDataset}
                                 trials={trials.pageDataset}
-                                loading={grants.loadingDataset || trials.loadingDataset}
+                                statuses={{
+                                    grants: grants.datasetStatus,
+                                    'clinical-trials': trials.datasetStatus,
+                                }}
                             />
 
                             <DatasetSwitch
@@ -264,12 +281,4 @@ const switchingSidebar = {
     closedContent: (
         <LoadingSpinner className="size-6 animate-spin text-primary self-center" />
     ),
-}
-
-export default function OutbreakPageClient(props: Props) {
-    return (
-        <Suspense fallback={<div>Loading...</div>}>
-            <OutbreakPageClientComponent {...props} />
-        </Suspense>
-    )
 }

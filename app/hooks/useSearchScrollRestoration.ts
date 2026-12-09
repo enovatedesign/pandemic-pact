@@ -36,6 +36,7 @@ export default function useSearchScrollRestoration(
 ) {
     const storedPositionRef = useRef<number | null>(null)
     const hasRestoredRef = useRef(false)
+    const restoreStartedRef = useRef(false)
 
     // Read on mount, and above the recording effect, so the position survives
     // whatever the browser does to the scroll of a page that has no results in
@@ -84,6 +85,12 @@ export default function useSearchScrollRestoration(
 
     useEffect(() => {
         const position = storedPositionRef.current
+
+        // A new search hides the results while it runs. If that cuts a restore
+        // short, the reader has moved on: it isn't resumed when results return.
+        if (!resultsHaveRendered && restoreStartedRef.current) {
+            hasRestoredRef.current = true
+        }
 
         if (
             !isReturnVisit ||
@@ -134,6 +141,8 @@ export default function useSearchScrollRestoration(
         interruptions.forEach(event =>
             window.addEventListener(event, stop, { passive: true }),
         )
+
+        restoreStartedRef.current = true
 
         restore()
 

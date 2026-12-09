@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { isEqual } from 'lodash'
 
@@ -29,23 +29,22 @@ import {
 } from '../../helpers/return-navigation'
 import { getKvDatabase } from '../../helpers/kv'
 import { unpackExploreSharePayload } from '../../helpers/share'
-import { AnnouncementProps } from '../../helpers/types'
 
-import Layout from '../../components/Layout'
 import SearchInput from '../../components/SearchInput'
 import ResultsTable from '../../components/ResultsTable'
 import SearchPagination from '../../components/SearchPagination'
+import { ExploreResultsSkeleton } from '../../components/ExploreSkeleton'
+import LoadFailed from '../../components/LoadFailed'
+import LiveAnnouncement from '../../components/LiveAnnouncement'
 
 // `share` is consumed like the deep links: the state it points at is copied into
 // storage on arrival, and leaving it in the URL would override the user's own
 // edits every time they came back to the page.
 const CONSUMED_PARAMETERS = [...DEEP_LINK_PARAMETERS, 'share']
 
-interface Props {
-    announcements: AnnouncementProps[]
-}
-
-export default function ExplorePageClient({announcements}: Props) {
+// Only the search itself reads the URL, so the page around it is rendered by
+// `page.tsx` and prerendered rather than waiting on hydration.
+export default function ExplorePageClient() {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -197,7 +196,13 @@ export default function ExplorePageClient({announcements}: Props) {
         })
     }
 
-    const [isLoading, setIsLoading] = useState<boolean>(true)
+    // Bumped by "Try again" to rerun the search with the same request body.
+    const [searchAttempt, setSearchAttempt] = useState<number>(0)
+
+    // The last search to finish, and whether it failed. A search is in progress
+    // whenever the current one isn't it, so any new search (a filter change as
+    // much as "Try again") shows as loading without being flagged by hand.
+    const [settledSearch, setSettledSearch] = useState<{ key: string, failed: boolean } | null>(null)
 
     const [searchResponse, setSearchResponse] = useState<SearchResponse>({
         hits: [],
@@ -235,72 +240,112 @@ export default function ExplorePageClient({announcements}: Props) {
         }
     }, [searchParameters])
 
+    const searchKey = `${searchAttempt}:${JSON.stringify(searchRequestBody)}`
+
+    const isLoading = settledSearch?.key !== searchKey
+
+    const lastSearchFailed = settledSearch?.failed === true
+
     useEffect(() => {
         if (!isRestored) {
             return
         }
 
+        // A response that arrives after a newer search has started is dropped,
+        // so a slow earlier search can't replace newer results or fail them.
+        let superseded = false
+
         searchRequest('list', searchRequestBody)
             .then(data => {
+                if (superseded) return
+
                 setSearchResponse(data)
-                setIsLoading(false)
+                setSettledSearch({ key: searchKey, failed: false })
             })
             .catch(error => {
+                if (superseded) return
+
                 console.error(error)
+                setSettledSearch({ key: searchKey, failed: true })
             })
-    }, [isRestored, searchRequestBody, setSearchResponse])
+
+        return () => {
+            superseded = true
+        }
+    }, [isRestored, searchRequestBody, searchKey, setSearchResponse])
+
+    // Holds the placeholders, error and results, and stays on the page while
+    // they swap, so focus has somewhere to go when "Try again" disappears.
+    const resultsRef = useRef<HTMLElement>(null)
+
+    const retrySearch = () => {
+        resultsRef.current?.focus()
+        setSearchAttempt(attempt => attempt + 1)
+    }
+
+    // Results stay on screen while a newer search runs. With none to show (the
+    // first search, or after a failure) the placeholder results stand in.
+    const showResults = !lastSearchFailed
+
+    // Read out when a search finishes. A failure is announced by the error itself.
+    const total = searchResponse.total.value
+
+    const announcement = isLoading || lastSearchFailed
+        ? ''
+        : `${total.toLocaleString()} ${total === 1 ? 'award' : 'awards'} found`
 
     // Results only exist once the page has mounted and the search has run, so
     // a returning user's scroll position can't be restored until then.
     useSearchScrollRestoration(
         GRANTS_EXPLORE_SCROLL_KEY,
-        !isLoading && searchResponse.hits.length > 0,
+        !isLoading && showResults && searchResponse.hits.length > 0,
         isReturnVisit,
     )
 
     return (
-        <Layout
-            title="Award Search"
-            showSummary={true}
-            summary="Find, filter and explore award abstracts, linked publications and other curated data on research awards for infectious disease with a pandemic potential."
-            announcements={announcements}
-        >
-            <div className="container mx-auto my-6 lg:my-12">
-                <div className="flex flex-col space-y-6 lg:space-y-8 mt-6">
-                    <div>
-                        {/*
-                            Note that the `Suspense` here is to suppress the following error:
-                            https://nextjs.org/docs/messages/deopted-into-client-rendering
-                            TODO work out what to do with the `Suspense` `fallback`
-                        */}
-                        <Suspense fallback={<div>Loading...</div>}>
-                            <SearchInput
-                                searchParameters={searchParameters}
-                                setSearchParameters={updateSearchParameters}
-                                isLoading={isLoading}
-                                searchRequestBody={searchRequestBody}
-                                totalHits={searchResponse.total.value}
-                            />
-                        </Suspense>
-                    </div>
+        <div className="flex flex-col space-y-6 lg:space-y-8 mt-6">
+            <SearchInput
+                searchParameters={searchParameters}
+                setSearchParameters={updateSearchParameters}
+                isLoading={isLoading}
+                searchRequestBody={searchRequestBody}
+                totalHits={lastSearchFailed && !isLoading ? null : searchResponse.total.value}
+            />
 
-                    {searchResponse.hits.length > 0 && (
-                        <ResultsTable
-                            searchParameters={searchParameters}
-                            setSearchParameters={updateSearchParameters}
-                            searchResponse={searchResponse}
-                        />
-                    )}
+            <LiveAnnouncement message={announcement} />
 
-                    {searchResponse.total.value > searchParameters.limit && (
-                        <SearchPagination
-                            searchParameters={searchParameters}
-                            setSearchParameters={updateSearchParameters}
-                            totalHits={searchResponse.total.value}
-                        />
-                    )}
-                </div>
-            </div>
-        </Layout>
+            <section
+                ref={resultsRef}
+                tabIndex={-1}
+                aria-label="Search results"
+                className="flex flex-col space-y-6 lg:space-y-8 empty:hidden focus:outline-none"
+            >
+                {isLoading && (settledSearch === null || lastSearchFailed) && <ExploreResultsSkeleton />}
+
+                {lastSearchFailed && !isLoading && (
+                    <LoadFailed
+                        title="Search is unavailable right now"
+                        message="We couldn't load the results. Please try again in a moment."
+                        onRetry={retrySearch}
+                    />
+                )}
+
+                {showResults && searchResponse.hits.length > 0 && (
+                    <ResultsTable
+                        searchParameters={searchParameters}
+                        setSearchParameters={updateSearchParameters}
+                        searchResponse={searchResponse}
+                    />
+                )}
+
+                {showResults && searchResponse.total.value > searchParameters.limit && (
+                    <SearchPagination
+                        searchParameters={searchParameters}
+                        setSearchParameters={updateSearchParameters}
+                        totalHits={searchResponse.total.value}
+                    />
+                )}
+            </section>
+        </div>
     )
 }

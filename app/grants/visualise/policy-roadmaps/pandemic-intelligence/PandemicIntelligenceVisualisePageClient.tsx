@@ -1,7 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect, useRef, Suspense, ReactNode } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useMemo, useState, useRef, ReactNode } from 'react'
 import { Tooltip, TooltipRefProps } from 'react-tooltip'
 import Image from 'next/image'
 
@@ -14,9 +13,11 @@ import {
  } from '@/app/helpers/filters'
 import { TooltipContext, sharedTooltipStyle } from '@/app/helpers/tooltip'
 import { AnnouncementProps, PolicyRoadmapEntryTypeHandle } from '@/app/helpers/types'
-import { getKvDatabase } from '@/app/helpers/kv'
-import { unpackSharePayload } from '@/app/helpers/share'
 
+import SharedFiltersLoader from '@/app/visualise/components/SharedFiltersLoader'
+import useDataset from '@/app/hooks/useDataset'
+import LoadFailed from '@/app/components/LoadFailed'
+import LiveAnnouncement from '@/app/components/LiveAnnouncement'
 import Layout from '@/app/components/Layout'
 import FilterSidebar from '@/app/components/FilterSidebar'
 import VisualisationJumpMenu from '@/app/visualise/components/VisualisationJumpMenu'
@@ -36,7 +37,7 @@ interface VisualisationPageProps {
     typeHandle: PolicyRoadmapEntryTypeHandle
 }
 
-const PandemicIntelligenceVisualisePageClientComponent = ({
+const PandemicIntelligenceVisualisePageClient = ({
     title,
     summary,
     showSummary = true,
@@ -45,35 +46,23 @@ const PandemicIntelligenceVisualisePageClientComponent = ({
     typeHandle
 }: VisualisationPageProps) => {
     const tooltipRef = useRef<TooltipRefProps>(null)
-    const [completeDataset, setCompleteDataset] = useState([])
-    const [loadingDataset, setLoadingDataset] = useState(true)
+    const { data: completeDataset, status: datasetStatus, retry: retryDataset } = useDataset('/data/pandemic-intelligence/grants.json')
 
-    const params = useSearchParams()
-    const sharedFiltersId = params.get('share')
+    // The filter sidebar shows its loading state until the data is ready.
+    const loadingDataset = datasetStatus !== 'ready'
 
-    useEffect(() => {
-        fetch('/data/pandemic-intelligence/grants.json' )
-            .then(response => response.json())
-            .then(data => {
-                setCompleteDataset(data)
-                setLoadingDataset(false)
-            })
-            .catch(error => console.error(error))
-    }, [])
+    // The charts area stays on the page while the error swaps out, so focus has
+    // somewhere to go when "Try again" disappears.
+    const chartsRef = useRef<HTMLDivElement>(null)
+
+    const retryCharts = () => {
+        chartsRef.current?.focus()
+        retryDataset()
+    }
+
+    const [sharedFiltersId, setSharedFiltersId] = useState<string | null>(null)
+
     
-    useEffect(() => {
-        const getSharedFilters = async () => {
-            if (sharedFiltersId) {
-                const sharedState = unpackSharePayload(await getKvDatabase(sharedFiltersId))
-
-                if (sharedState) {
-                    setSelectedFilters(sharedState.filters)
-                }
-            }
-        }
-
-        getSharedFilters()
-    }, [sharedFiltersId])
     
     // Define filters using useMemo to pass in the fixedSelectOptions
     // This ensures calculations are completed before rendering 
@@ -166,8 +155,14 @@ const PandemicIntelligenceVisualisePageClientComponent = ({
                 filters: selectedFilters,
                 grants: globallyFilteredDataset,
                 completeDataset,
+                datasetStatus,
             }}
         >
+            <SharedFiltersLoader
+                onSharedFiltersId={setSharedFiltersId}
+                onSharedState={sharedState => setSelectedFilters(sharedState.filters)}
+            />
+
             <TooltipContext.Provider value={{ tooltipRef }}>
                 <Layout
                     title={title}
@@ -189,9 +184,24 @@ const PandemicIntelligenceVisualisePageClientComponent = ({
                     {children}
 
                     <div
-                        className="relative z-10 mx-auto my-6 lg:my-12 lg:container"
+                        ref={chartsRef}
+                        className="relative z-10 mx-auto my-6 lg:my-12 lg:container focus:outline-none"
                         id="visualisations-wrapper"
+                        role="region"
+                        aria-label="Charts"
+                        tabIndex={-1}
                     >
+                        {/* Read out once the charts have their data */}
+                        <LiveAnnouncement message={datasetStatus === 'ready' ? 'Charts loaded' : ''} />
+
+                        {datasetStatus === 'failed' && (
+                            <LoadFailed
+                                title="The charts couldn't be loaded"
+                                message="We couldn't load the data for these charts. Please try again in a moment."
+                                onRetry={retryCharts}
+                            />
+                        )}
+
                         <div className="grid grid-cols-1 gap-6 lg:gap-12">
                             <PandemicIntelligenceThemes/>
 
@@ -228,11 +238,5 @@ const PandemicIntelligenceVisualisePageClientComponent = ({
         </GlobalFilterContext.Provider>
     )
 }
-
-const PandemicIntelligenceVisualisePageClient = (props: VisualisationPageProps) => (
-    <Suspense fallback={<div>Loading...</div>}>
-        <PandemicIntelligenceVisualisePageClientComponent {...props} />
-    </Suspense>
-)
 
 export default PandemicIntelligenceVisualisePageClient

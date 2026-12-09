@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 
 import FilterSidebar from '../components/FilterSidebar'
 import BvdResearchOnlySwitch from '../components/EbolaResearchPriorities/BvdResearchOnlySwitch'
@@ -13,6 +13,7 @@ import {
     FixedSelectOptionContext,
 } from '../helpers/filters'
 import { EBOLA_BVD_OUTBREAK_ID, scopeToOutbreakPage } from '../helpers/outbreaks'
+import useDataset from './useDataset'
 
 interface Options {
     outbreak?: boolean
@@ -31,21 +32,12 @@ export default function useGrantsDataset({
     totalsInfoIconText,
     sharedFiltersId = null,
 }: Options) {
-    const [completeDataset, setCompleteDataset] = useState([])
+    const { data: completeDataset, status: datasetStatus, retry: retryDataset } = useDataset('/data/grants.json')
 
-    const [loadingDataset, setLoadingDataset] = useState(true)
+    // The filter sidebar shows its loading state until the data is ready.
+    const loadingDataset = datasetStatus !== 'ready'
 
     const { outbreakSelectOptions } = useContext(FixedSelectOptionContext)
-
-    useEffect(() => {
-        fetch('/data/grants.json')
-            .then(response => response.json())
-            .then(data => {
-                setCompleteDataset(data)
-                setLoadingDataset(false)
-            })
-            .catch(error => console.error(error))
-    }, [])
 
     const pageDataset = useMemo(
         () => scopeToOutbreakPage(completeDataset, availableFilters(), {
@@ -143,6 +135,8 @@ export default function useGrantsDataset({
         selectedFilters,
         setSelectedFilters,
         loadingDataset,
+        datasetStatus,
+        retryDataset,
         sidebar,
     }
 }

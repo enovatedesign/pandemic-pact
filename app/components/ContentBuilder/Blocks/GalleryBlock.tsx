@@ -6,7 +6,7 @@ type Props = {
 		id: number,
 		typeHandle: string,
 		images: {
-		  alt: string,
+		  altText?: string | null,
 		  url: string,
 		  height: number,
 		  width: number,
