@@ -1,7 +1,7 @@
 import fs from 'fs-extra'
 import { ProcessedGrant, SelectOptions } from '../types/generate'
 import { title, info } from '../helpers/log'
-import { labelForCode } from '../../app/helpers/sentinel-codes'
+import { labelForCode, unlistedCountryLabel } from '../../app/helpers/sentinel-codes'
 import { unlistedResearchCategoryLabel } from '../../app/helpers/research-categories'
 import readGrantsDist from '../helpers/read-grants-dist'
 import { uploadGrants, uploadGrantsIncremental } from '../helpers/storage'
@@ -156,5 +156,8 @@ function getLabelFromSelectOptionValue(
 
     const option = options.find(option => option.value === value)
 
-    return labelForCode(value, option?.label ?? unlistedResearchCategoryLabel(key, value))
+    return labelForCode(
+        value,
+        option?.label ?? unlistedResearchCategoryLabel(key, value) ?? unlistedCountryLabel(key, value),
+    )
 }

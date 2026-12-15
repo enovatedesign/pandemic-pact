@@ -2,7 +2,7 @@ import fs from 'fs-extra'
 import _ from 'lodash'
 import { title, warn, printWrittenFileStats } from '../helpers/log'
 import readGrantsDist from '../helpers/read-grants-dist'
-import { labelForCode } from '../../app/helpers/sentinel-codes'
+import { labelForCode, unlistedCountryLabel } from '../../app/helpers/sentinel-codes'
 import { researchCategoryFields, unlistedResearchCategoryLabel } from '../../app/helpers/research-categories'
 import {
     mpoxResearchPriorityAndSubPriorityMapping,
@@ -107,6 +107,7 @@ export default function prepareSelectOptions() {
     })
 
     warnAboutUnknownResearchCategoryCodes(grants, selectOptions)
+    warnAboutUnknownCountryCodes(grants, selectOptions)
 
     // Remove funders that don't have any grants
     selectOptions.FundingOrgName = selectOptions.FundingOrgName.filter(funder =>
@@ -335,6 +336,25 @@ export function parseResearchCategoriesAndSubcategories(
 
 // A code with no lookup row is left off every category chart and filter without
 // any other sign, so a typo or a coding change upstream would go unnoticed.
+function warnAboutUnknownCountryCodes(
+    grants: any[],
+    selectOptions: { [key: string]: any[] },
+) {
+    ;['ResearchInstitutionCountry', 'ResearchLocationCountry'].forEach(field => {
+        const known = new Set((selectOptions[field] ?? []).map(option => option.value))
+
+        const unknown = _.countBy(
+            grants
+                .flatMap(grant => grant[field] ?? [])
+                .filter(code => !known.has(code) && unlistedCountryLabel(field, code)),
+        )
+
+        if (Object.keys(unknown).length > 0) {
+            warn(`${field} codes with no dictionary label, shown as Unspecified: ${JSON.stringify(unknown)}`)
+        }
+    })
+}
+
 function warnAboutUnknownResearchCategoryCodes(
     grants: any[],
     selectOptions: { [key: string]: any[] },

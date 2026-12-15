@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyEbolaPriorities, splitMultiValueCell, splitResearchSubCategoryCell } from '../helpers/key-mapping'
+import {
+    applyEbolaPriorities,
+    findMissingSourceColumns,
+    keyMapping,
+    splitCountryCodeCell,
+    splitMultiValueCell,
+    splitResearchSubCategoryCell,
+} from '../helpers/key-mapping'
+import { investigatorDisplayNames } from '../../app/helpers/investigators'
+import { unlistedCountryLabel } from '../../app/helpers/sentinel-codes'
 import {
     diagnosticsStageBuckets,
     isDiagnosticsRecord,
@@ -17,6 +26,48 @@ test('splits multi-value cells on commas, semicolons and pipes', () => {
 test('subcategory codes are lower-cased to match the lookup', () => {
     assert.deepEqual(splitResearchSubCategoryCell('4C, 13a'), ['4c', '13a'])
     assert.deepEqual(splitResearchSubCategoryCell('N/A'), ['N/A'])
+})
+
+test('zero-padded country codes lose their padding to match the dictionary', () => {
+    assert.deepEqual(splitCountryCodeCell('050, 840'), ['50', '840'])
+    assert.deepEqual(splitCountryCodeCell('-99'), ['-99'])
+    assert.deepEqual(splitCountryCodeCell('N/A'), ['N/A'])
+})
+
+test('only numeric codes in country fields fall back to Unspecified', () => {
+    assert.equal(unlistedCountryLabel('ResearchLocationCountry', '99'), 'Unspecified')
+    assert.equal(unlistedCountryLabel('ResearchLocationCountry', 'N/A'), undefined)
+    assert.equal(unlistedCountryLabel('FundingOrgName', '99'), undefined)
+})
+
+test('a renamed source column is reported as missing', () => {
+    const headings = Object.keys(keyMapping).flatMap(key => [key, `${key}___1`])
+
+    assert.deepEqual(findMissingSourceColumns(headings), [])
+
+    assert.deepEqual(
+        findMissingSourceColumns(headings.map(heading => heading.replace('award_title_eng', 'grant_title_eng'))),
+        ['award_title_eng'],
+    )
+})
+
+test('a checkbox field counts as present through its choice columns', () => {
+    const headings = Object.keys(keyMapping)
+        .filter(key => key !== 'funder_name')
+        .concat('funder_name___416')
+
+    assert.deepEqual(findMissingSourceColumns(headings), [])
+})
+
+test('investigators with no name parts are dropped', () => {
+    assert.deepEqual(
+        investigatorDisplayNames([
+            { title: 'Dr. ', firstName: 'Shirley', lastName: 'Hill' },
+            { title: '', firstName: '', lastName: '' },
+        ]),
+        ['Dr. Shirley Hill'],
+    )
+    assert.deepEqual(investigatorDisplayNames([{ title: '', firstName: '', lastName: '' }]), [])
 })
 
 test('diagnostics is category 13 in either slot', () => {
