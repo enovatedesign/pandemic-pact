@@ -11,14 +11,14 @@ import { resolveCanonicalCode } from "./redcap-codes"
 // ensure to add the value (eg: 'GlobalMpoxResearchSubPriorities') to prepare-visualise-page-grants-files
 export const keyMapping: { [key: string]: string } = {
     pactid: 'GrantID',
-    grant_number: 'PubMedGrantId',
-    grant_title_original: 'GrantTitleOriginal',
-    grant_title_eng: 'GrantTitleEng',
+    award_number: 'PubMedGrantId',
+    award_title_original: 'GrantTitleOriginal',
+    award_title_eng: 'GrantTitleEng',
     abstract_original: 'AbstractOriginal',
     abstract: 'Abstract',
     award_amount_converted: 'GrantAmountConverted',
-    grant_start_year: 'GrantStartYear',
-    grant_end_year: 'GrantEndYear',
+    award_start_year: 'GrantStartYear',
+    award_end_year: 'GrantEndYear',
     publication_year_of_award: 'PublicationYearOfAward',
     study_subject: 'StudySubject',
     ethnicity: 'Ethnicity',
@@ -75,6 +75,36 @@ export const keyMapping: { [key: string]: string } = {
     capacity_strengthening_list: 'HundredDaysMissionCapacityStrengthening',
     pandint_themes: 'PandemicIntelligenceThemes',
     outbreak_id: 'OutbreakIds'
+}
+
+// Filled in by prepare-grants rather than read from a column of their own, or
+// legacy keys the source no longer carries.
+const keysWithoutSourceColumn = new Set([
+    'mpox_research_priority',
+    'priority_statements_who_immediate_parent',
+    'marburg_parent',
+    'ebola_priority_simplified',
+    'influenza_a',
+    'influenza_h1',
+    'influenza_h2',
+    'influenza_h3',
+    'influenza_h5',
+    'influenza_h6',
+    'influenza_h7',
+    'influenza_h10',
+])
+
+/**
+ * Unmapped columns are dropped silently, so a column renamed at source would
+ * empty that field on every record while the build still passed. Callers throw
+ * on a non-empty result.
+ */
+export function findMissingSourceColumns(headings: string[]): string[] {
+    const columns = new Set(headings.map(heading => heading.split('___')[0]))
+
+    return Object.keys(keyMapping).filter(
+        key => !keysWithoutSourceColumn.has(key) && !columns.has(key),
+    )
 }
 
 export const mpoxResearchPriorityAndSubPriorityMapping: {
@@ -420,13 +450,29 @@ const researchSubCategoryFields = [
 export const splitResearchSubCategoryCell = (cell: unknown): string[] =>
     splitMultiValueCell(cell).map(code => (/^\d+[A-Za-z]$/.test(code) ? code.toLowerCase() : code))
 
+const countryCodeFields = [
+    'research_institution_country_iso',
+    'research_location_country_iso',
+]
+
+/** ISO numeric codes are free text at source and sometimes zero-padded (`050`); the dictionary's are not. */
+export const splitCountryCodeCell = (cell: unknown): string[] =>
+    splitMultiValueCell(cell).map(code => (/^0+\d+$/.test(code) ? code.replace(/^0+/, '') : code))
+
 export const convertCommaSeparatedValueFieldToArray = (
     grant: RawGrant,
     field: string,
-) =>
-    researchSubCategoryFields.includes(field)
-        ? splitResearchSubCategoryCell(grant[field])
-        : splitMultiValueCell(grant[field])
+) => {
+    if (researchSubCategoryFields.includes(field)) {
+        return splitResearchSubCategoryCell(grant[field])
+    }
+
+    if (countryCodeFields.includes(field)) {
+        return splitCountryCodeCell(grant[field])
+    }
+
+    return splitMultiValueCell(grant[field])
+}
 
 /**
  * Gates the Ebola priorities on roadmap 27 and flattens the per-priority
