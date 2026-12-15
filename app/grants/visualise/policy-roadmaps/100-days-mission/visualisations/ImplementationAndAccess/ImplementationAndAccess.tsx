@@ -55,7 +55,7 @@ const ImplementationAndAccess = () => {
             title="Distribution Of Awards On Implementation of Clinical Research And Access Of Diagnostic, Therapeutic And Vaccines Products"
             infoModalContents="Hover on each bar to see a break down and description of each area"
             filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-            filteredFileName='100-days-mission-filtered-grants.csv'
+            filteredFileName='100-days-mission-filtered-awards.csv'
         >
             <ResponsiveContainer width="100%" height={500}>
                 <BarChart

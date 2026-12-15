@@ -13,7 +13,7 @@ const GeographicalDistribution = () => {
             subtitle="The information on the research location was collected where available from the award information, and can be different to the location of research institution. Click on a country to see country-specific award information (including co-funded awards)."
             footnote="Please note: Locations of awards indicating capacity strengthening as an objective or involving research on research capacity strengthening also shown."
             filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-            filteredFileName='100-days-mission-filtered-grants.csv'
+            filteredFileName='100-days-mission-filtered-awards.csv'
         >
             <Switch
                 checked={showCapacityStrengthening}

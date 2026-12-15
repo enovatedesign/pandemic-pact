@@ -31,6 +31,10 @@ test('exporting chart data downloads a real CSV', async ({ page }) => {
     await page.getByRole('menuitem', { name: /Export Chart Data \(CSV\)/ }).first().click()
 
     const download = await downloadPromise
+
+    // The fetch path has a folder in it, which browsers would fold into the name.
+    expect(download.suggestedFilename()).toBe('pandemic-pact-clinical-trials.csv')
+
     const stream = await download.createReadStream()
 
     let bytes = 0

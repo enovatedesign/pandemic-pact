@@ -37,7 +37,7 @@ const Card = () => {
         footnote="Please note: Funding amounts are included only when they have been published by the funder. Some research projects are undertaken in multiple locations (countries). Some are funded by multiple funders, the breakdown of joint-funded projects can be found when selecting a country and 'show joint-funded countries'. Where research location is not explicitly specified the default used is the location of the research institution receiving the funds."
         tabs={tabs}
         filenameToFetch='pandemic-intelligence/pandemic-intelligence-grants.csv'
-        filteredFileName='pandemic-intelligence-filtered-grants.csv'
+        filteredFileName='pandemic-intelligence-filtered-awards.csv'
     >
         
     </VisualisationCard>

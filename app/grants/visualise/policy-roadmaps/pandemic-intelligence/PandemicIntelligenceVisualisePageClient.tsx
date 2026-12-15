@@ -201,7 +201,7 @@ const PandemicIntelligenceVisualisePageClientComponent = ({
                                 subtitle="Awards may fall under more than one family or pathogen or pandemic and epidemic intelligence priority theme"
                                 columnHeadField="PandemicIntelligenceThemes"
                                 filenameToFetch='pandemic-intelligence/pandemic-intelligence-grants.csv'
-                                filteredFileName='pandemic-intelligence-filtered-grants.csv'
+                                filteredFileName='pandemic-intelligence-filtered-awards.csv'
                             />
 
                             <GeographicalDistribution/>

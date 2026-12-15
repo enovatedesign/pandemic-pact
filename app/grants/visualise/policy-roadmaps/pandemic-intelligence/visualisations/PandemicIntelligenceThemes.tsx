@@ -24,7 +24,7 @@ const PandemicIntelligenceThemes = () => {
             title="Distribution of awards by Pandemic and Epidemic Intelligence themes"
             subtitle="Bar chart showing awards by theme and known funding amounts"
             filenameToFetch='pandemic-intelligence/pandemic-intelligence-grants.csv'
-            filteredFileName='pandemic-intelligence-filtered-grants.csv'
+            filteredFileName='pandemic-intelligence-filtered-awards.csv'
         >
             <BarList
                 data={chartData}
