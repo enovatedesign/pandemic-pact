@@ -11,6 +11,19 @@ export const SENTINEL_LABELS: Record<string, string> = {
     '-9999': 'Not applicable',
 }
 
+const countryFields = ['ResearchInstitutionCountry', 'ResearchLocationCountry']
+
+/**
+ * Country cells are free text at source and a few hold numeric codes that are
+ * not in the dictionary (`99`, `41`). They read as "Unspecified" rather than
+ * leaking the number; the build lists them so they can be fixed at source.
+ */
+export function unlistedCountryLabel(field: string, code: string): string | undefined {
+    return countryFields.includes(field) && /^\d+$/.test(String(code ?? '').trim())
+        ? SENTINEL_LABELS['-99']
+        : undefined
+}
+
 const SENTINEL_PATTERN = /^-\d+$/
 
 export const isSentinelCode = (value: unknown): boolean =>

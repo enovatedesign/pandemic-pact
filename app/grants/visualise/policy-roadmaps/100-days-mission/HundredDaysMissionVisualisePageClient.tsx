@@ -221,7 +221,7 @@ const HundredDaysMissionVisualisePageClient = ({
                                 subtitle="Awards may fall under more than one family or pathogen"
                                 columnHeadField="HundredDaysMissionResearchArea"
                                 filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-                                filteredFileName='100-days-mission-filtered-grants.csv'
+                                filteredFileName='100-days-mission-filtered-awards.csv'
                             />
                 
                             <ClinicalTrials/>

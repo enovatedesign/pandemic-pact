@@ -30,7 +30,7 @@ const ClinicalTrials = () => {
             title="Distribution of Clinical Research Awards by Clinical Trial Phases / Development Stages"
             footnote="Please note: Awards may fall under more than one research category, and funding amounts are included only when they have been published by the funder."
             filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-            filteredFileName='100-days-mission-filtered-grants.csv'
+            filteredFileName='100-days-mission-filtered-awards.csv'
         >
 
             <div className="w-full">

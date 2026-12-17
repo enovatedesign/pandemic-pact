@@ -1,5 +1,5 @@
 export const fullDataFilename = 'grants/pandemic-pact-grants.csv'
-export const filteredDataFilename = 'grants/pandemic-pact-filtered-grants.csv'
+export const filteredDataFilename = 'pandemic-pact-filtered-awards.csv'
 
 export const fullRrnaDataFilename = 'rrna/pandemic-pact-rrna-studies.csv'
 export const rrnaFilteredDataFilename = 'rrna/pandemic-pact-filtered-rrna-studies.csv'
@@ -27,13 +27,24 @@ export async function fetchCsv(filename = fullDataFilename) {
 
 export { filterCsv } from './csv-filter'
 
+/** The site calls them awards, but the generated exports keep `grants` in their paths. */
+const downloadNames: Record<string, string> = {
+    [fullDataFilename]: 'pandemic-pact-awards.csv',
+    '100-days-mission/100-days-mission-grants.csv': '100-days-mission-awards.csv',
+    'pandemic-intelligence/pandemic-intelligence-grants.csv': 'pandemic-intelligence-awards.csv',
+}
+
+/**
+ * Callers may pass an export path, and browsers turn its `/` into `_` rather than
+ * dropping the folder, so only the last segment is used as the saved name.
+ */
 export function downloadCsv(csv: string, filename: string) {
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
 
     const a = document.createElement('a')
     a.href = url
-    a.download = filename
+    a.download = downloadNames[filename] ?? filename.split('/').pop()!
     a.click()
 
     window.URL.revokeObjectURL(url)

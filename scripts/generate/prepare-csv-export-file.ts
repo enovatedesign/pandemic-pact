@@ -2,7 +2,8 @@ import fs from 'fs-extra'
 import zlib from 'zlib'
 import { utils } from 'xlsx'
 import { title, info, printWrittenFileStats } from '../helpers/log'
-import { isSentinelCode, labelForCode } from '../../app/helpers/sentinel-codes'
+import { isSentinelCode, labelForCode, unlistedCountryLabel } from '../../app/helpers/sentinel-codes'
+import { investigatorDisplayNames } from '../../app/helpers/investigators'
 import { Grant } from '../types/generate'
 
 interface SelectOptions {
@@ -142,7 +143,7 @@ export default function prepareCsvExportFile({
                     row[field] = value
                         .map((v: string) =>
                             selectOptionsMap.get(field).get(v) ??
-                            (isSentinelCode(v) ? labelForCode(v) : undefined),
+                            (isSentinelCode(v) ? labelForCode(v) : unlistedCountryLabel(field, v)),
                         )
                         .filter((v: string) => v)
                         .join(' | ')
@@ -158,6 +159,10 @@ export default function prepareCsvExportFile({
                                   selectOptionsMap.get(field).get(grant[field]),
                               )
                 }
+            } else if (field === 'InvestigatorNames') {
+                // An array of name parts, which would otherwise serialise as
+                // "[object Object]".
+                row[field] = investigatorDisplayNames(value).join(' | ') || 'N/A'
             } else if (Array.isArray(value)) {
                 // Free-text multi-value fields have no labels to look up, but
                 // still need flattening — xlsx cannot write an array to a cell.

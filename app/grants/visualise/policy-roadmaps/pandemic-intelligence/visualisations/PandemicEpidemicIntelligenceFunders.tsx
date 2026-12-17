@@ -80,7 +80,7 @@ const PandemicEpidemicIntelligenceFunders = () => {
             title="Distribution of awards on pandemic and epidemic intelligence by funders"
             infoModalContents={`You're viewing funders sorted by ${orderByAmount ? 'their known financial contributions (USD)' : 'total number of awards'}. Toggle the light switch to switch the sorting metric to ${orderByAmount ? 'total number of awards' : 'known financial commitments (USD)'}.`}
             filenameToFetch='pandemic-intelligence/pandemic-intelligence-grants.csv'
-            filteredFileName='pandemic-intelligence-filtered-grants.csv'
+            filteredFileName='pandemic-intelligence-filtered-awards.csv'
         >
             <div className="w-full space-y-8">
                 <ul className={cardGridClasses}>

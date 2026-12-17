@@ -106,7 +106,7 @@ const StudyPopulations = () => {
             title="Distribution of Research Awards by Study Populations"
             footnote="Please note: Awards may include more than one study population. Study populations involved in research are as mentioned in award information."
             filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-            filteredFileName='100-days-mission-filtered-grants.csv'
+            filteredFileName='100-days-mission-filtered-awards.csv'
         >
             <Switch
                 checked={hideUnspecified}
