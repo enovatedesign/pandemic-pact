@@ -7,6 +7,7 @@ import { streamLargeJson, createJsonArrayWriteStream } from '../helpers/stream-i
 import {
     mpoxResearchPriorityAndSubPriorityMapping,
     convertSourceKeysToOurKeys,
+    findMissingSourceColumns,
     extractCheckboxAndPrefixFields,
     convertCommaSeparatedValueFieldToArray,
     splitMultiValueCell,
@@ -27,6 +28,15 @@ export default async function prepareGrants() {
     const headings: string[] = fs.readJsonSync(
         './data/download/grants-headings.json',
     )
+
+    const missingColumns = findMissingSourceColumns(headings)
+
+    if (missingColumns.length > 0) {
+        throw new Error(
+            `The funding dataset is missing columns the dashboard reads: ${missingColumns.join(', ')}. ` +
+                'A renamed column needs its new name in scripts/helpers/key-mapping.ts.',
+        )
+    }
 
     // Checkbox column names are a lossy, lowercased rewrite of the dictionary's
     // choice values, so the canonical codes have to be recovered from the
@@ -81,7 +91,7 @@ export default async function prepareGrants() {
 
     // Collect the 100 Days Mission and Pandemic Intelligence subsets during this
     // single stream pass, so those steps don't each re-read the full 1.1 GB raw
-    // file. Clones are captured below BEFORE the grant_title_eng normalisation so
+    // file. Clones are captured below BEFORE the award_title_eng normalisation so
     // those steps see the same raw values as when they read the file themselves.
     const hundredDaysMissionGrants: RawGrant[] = []
     const pandemicIntelligenceGrants: RawGrant[] = []
@@ -104,9 +114,9 @@ export default async function prepareGrants() {
             pandemicIntelligenceGrants.push({ ...rawGrant })
         }
 
-        // If the grant_title_eng field is empty or undefined, copy the grant_title_original field into it
-        if (!rawGrant?.grant_title_eng && rawGrant?.grant_title_original) {
-            rawGrant['grant_title_eng'] = rawGrant.grant_title_original
+        // If the award_title_eng field is empty or undefined, copy the award_title_original field into it
+        if (!rawGrant?.award_title_eng && rawGrant?.award_title_original) {
+            rawGrant['award_title_eng'] = rawGrant.award_title_original
         }
 
         // Get an object containing only the string fields and values
@@ -181,11 +191,11 @@ export default async function prepareGrants() {
             ...grantPolicyRoadmaps(rawGrant)
         }
         
-        // If we have a 'grant_start_year' and it's a valid year, but before 2020
+        // If we have a 'award_start_year' and it's a valid year, but before 2020
         // use 'publication_year_of_award' instead. Also, if it's a NaN year
         // use 'publication_year_of_award' instead too.
-        if (rawGrant?.grant_start_year) {
-            const year = Number(rawGrant.grant_start_year)
+        if (rawGrant?.award_start_year) {
+            const year = Number(rawGrant.award_start_year)
 
             if ((!isNaN(year) && year < 2020) || isNaN(year)) {
                 customFields.TrendStartYear = Number(

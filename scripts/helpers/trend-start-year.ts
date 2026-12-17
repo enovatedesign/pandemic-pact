@@ -1,6 +1,6 @@
 // Resolves the `TrendStartYear` we stamp onto processed grants.
 //
-// Prefers `grant_start_year` when it's a valid year on or after 2020, otherwise
+// Prefers `award_start_year` when it's a valid year on or after 2020, otherwise
 // falls back to `publication_year_of_award`. Returns `null` when neither field
 // yields a usable year.
 //
@@ -17,10 +17,10 @@ const toValidYear = (value: unknown): number | null => {
 }
 
 export function resolveTrendStartYear(rawGrant: {
-    grant_start_year?: unknown
+    award_start_year?: unknown
     publication_year_of_award?: unknown
 }): number | null {
-    const rawStartYear = toValidYear(rawGrant.grant_start_year)
+    const rawStartYear = toValidYear(rawGrant.award_start_year)
     const rawPublicationYear = toValidYear(rawGrant.publication_year_of_award)
 
     return rawStartYear !== null && rawStartYear >= 2020

@@ -122,7 +122,7 @@ const AnnualTrendsByTheme = () => {
             footnote="Please note: Awards may fall under more than one pandemic or epidemic intelligence priority theme. Funding amounts are included only when they have been published by the funder and are included within the year of the award start date."
             tabs={tabs}
             filenameToFetch="pandemic-intelligence/pandemic-intelligence-grants.csv"
-            filteredFileName='pandemic-intelligence-filtered-grants.csv'
+            filteredFileName='pandemic-intelligence-filtered-awards.csv'
         >
             <div className="w-full flex justify-end ignore-in-image-export">
                 <RadioGroup<boolean>

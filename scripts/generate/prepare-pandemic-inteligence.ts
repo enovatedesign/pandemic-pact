@@ -45,8 +45,8 @@ export default async function preparePandemicIntelligence(rawGrants?: RawGrant[]
         
         const convertedKeysGrantData = convertSourceKeysToOurKeys({
                 pactid: grant['pactid'],
-                grant_title_original: grant['grant_title_original'],
-                grant_title_eng: grant['grant_title_eng'],
+                award_title_original: grant['award_title_original'],
+                award_title_eng: grant['award_title_eng'],
                 abstract: grant['abstract'],
                 abstract_original: grant['abstract_original'],
                 award_amount_converted: grant['award_amount_converted'],

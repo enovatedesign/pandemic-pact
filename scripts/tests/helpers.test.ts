@@ -37,42 +37,42 @@ test('leaves an already-normalised branch untouched', () => {
 
 test('prefers the grant start year when it is 2020 or later', () => {
     assert.equal(
-        resolveTrendStartYear({ grant_start_year: 2021, publication_year_of_award: 2019 }),
+        resolveTrendStartYear({ award_start_year: 2021, publication_year_of_award: 2019 }),
         2021,
     )
 })
 
 test('falls back to the publication year when the start year predates 2020', () => {
     assert.equal(
-        resolveTrendStartYear({ grant_start_year: 2018, publication_year_of_award: 2022 }),
+        resolveTrendStartYear({ award_start_year: 2018, publication_year_of_award: 2022 }),
         2022,
     )
 })
 
 test('treats an empty string as missing rather than year zero', () => {
     assert.equal(
-        resolveTrendStartYear({ grant_start_year: '', publication_year_of_award: 2021 }),
+        resolveTrendStartYear({ award_start_year: '', publication_year_of_award: 2021 }),
         2021,
     )
 })
 
 test('returns null when neither field yields a usable year', () => {
-    assert.equal(resolveTrendStartYear({ grant_start_year: '', publication_year_of_award: '' }), null)
+    assert.equal(resolveTrendStartYear({ award_start_year: '', publication_year_of_award: '' }), null)
     assert.equal(resolveTrendStartYear({}), null)
     assert.equal(
-        resolveTrendStartYear({ grant_start_year: 'not a year', publication_year_of_award: null }),
+        resolveTrendStartYear({ award_start_year: 'not a year', publication_year_of_award: null }),
         null,
     )
 })
 
 test('never returns zero or a negative year', () => {
-    assert.equal(resolveTrendStartYear({ grant_start_year: 0, publication_year_of_award: 0 }), null)
-    assert.equal(resolveTrendStartYear({ grant_start_year: -1, publication_year_of_award: -5 }), null)
+    assert.equal(resolveTrendStartYear({ award_start_year: 0, publication_year_of_award: 0 }), null)
+    assert.equal(resolveTrendStartYear({ award_start_year: -1, publication_year_of_award: -5 }), null)
 })
 
 test('accepts numeric strings', () => {
     assert.equal(
-        resolveTrendStartYear({ grant_start_year: '2023', publication_year_of_award: '2019' }),
+        resolveTrendStartYear({ award_start_year: '2023', publication_year_of_award: '2019' }),
         2023,
     )
 })

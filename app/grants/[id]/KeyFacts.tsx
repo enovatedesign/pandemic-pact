@@ -1,18 +1,14 @@
 import { ArrowRightIcon } from '@heroicons/react/solid'
 
 import KeyFacts, { type Fact } from '@/app/components/KeyFacts'
+import { investigatorDisplayNames } from '@/app/helpers/investigators'
 import { diagnosticsAndEbolaFacts } from '@/app/helpers/record-facts'
 
 export default function GrantKeyFacts({ grant }: { grant: any }) {
     const startYear = grant.GrantStartYear
     const endYear = grant.GrantEndYear
 
-    const investigators = grant.InvestigatorNames.map(
-        (investigator: { title: string; firstName: string; lastName: string }) =>
-            Object.values(investigator)
-                .filter(value => value)
-                .join(' '),
-    ).join(', ')
+    const investigators = investigatorDisplayNames(grant.InvestigatorNames).join(', ')
 
     const headings: Fact[] = [
         { text: 'Disease', metric: grant.Diseases },
@@ -44,7 +40,8 @@ export default function GrantKeyFacts({ grant }: { grant: any }) {
                     : grant.GrantAmountConverted,
         },
         { text: 'Funder', metric: grant.FundingOrgName.join(', ') },
-        { text: 'Principal Investigator', metric: investigators },
+        // The fallback keeps the cell through the empty-metric filter below.
+        { text: 'Principal Investigator', metric: investigators || 'N/A' },
         { text: 'Research Location', metric: grant.ResearchLocationCountry },
         { text: 'Lead Research Institution', metric: grant.ResearchInstitutionName },
         { text: 'Partner Institution', metric: null },

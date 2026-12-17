@@ -34,7 +34,7 @@ const ClinicalResearchGrants = () => {
             title="Distribution Of Research Awards By Research Area"
             footnote="Please note: Awards may fall under more than one research category, and funding amounts are included only when they have been published by the funder. Awards on data management and data sharing explore processes on collecting, organising, storing, and maintaining data on DTV research."
             filenameToFetch='100-days-mission/100-days-mission-grants.csv'
-            filteredFileName='100-days-mission-filtered-grants.csv'
+            filteredFileName='100-days-mission-filtered-awards.csv'
         >
             <Switch
                 checked={showDataManagement}

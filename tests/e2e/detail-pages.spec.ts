@@ -41,6 +41,13 @@ test('grant detail pages resolve their id to a record', async ({ page, request }
         const text = (await heading.textContent())?.trim() ?? ''
         expect(text.length, `/grants/${id} rendered an empty title`).toBeGreaterThan(0)
         titles.push(text)
+
+        // Shown for every award, with N/A when the source has no name.
+        const investigator = page.locator('li', {
+            has: page.getByText('Principal Investigator', { exact: true }),
+        })
+        await expect(investigator, `/grants/${id} has no Principal Investigator fact`).toBeVisible()
+        await expect(investigator.locator('.font-bold').last()).not.toBeEmpty()
     }
 
     expect(
