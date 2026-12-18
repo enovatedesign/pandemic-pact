@@ -44,7 +44,7 @@ interface JsonSpec {
 const csvSpecs: CsvSpec[] = [
     {
         path: './public/export/grants/pandemic-pact-grants.csv',
-        idField: 'GrantID',
+        idField: 'AwardID',
         minRows: 25000,
         maxBytes: 150 * 1024 * 1024,
     },
@@ -63,13 +63,13 @@ const csvSpecs: CsvSpec[] = [
     },
     {
         path: './public/export/100-days-mission/100-days-mission-grants.csv',
-        idField: 'GrantID',
+        idField: 'AwardID',
         minRows: 2500,
         maxBytes: 50 * 1024 * 1024,
     },
     {
         path: './public/export/pandemic-intelligence/pandemic-intelligence-grants.csv',
-        idField: 'GrantID',
+        idField: 'AwardID',
         minRows: 400,
         maxBytes: 50 * 1024 * 1024,
     },

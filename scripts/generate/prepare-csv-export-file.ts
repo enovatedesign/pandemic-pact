@@ -4,6 +4,7 @@ import { utils } from 'xlsx'
 import { title, info, printWrittenFileStats } from '../helpers/log'
 import { isSentinelCode, labelForCode, unlistedCountryLabel } from '../../app/helpers/sentinel-codes'
 import { investigatorDisplayNames } from '../../app/helpers/investigators'
+import { exportHeader } from '../helpers/export-headers'
 import { Grant } from '../types/generate'
 
 interface SelectOptions {
@@ -178,6 +179,8 @@ export default function prepareCsvExportFile({
 
     // Convert the array of objects to a worksheet
     const worksheet = utils.json_to_sheet(rows, { header: fieldsForExport })
+
+    utils.sheet_add_aoa(worksheet, [fieldsForExport.map(exportHeader)], { origin: 'A1' })
 
     // Create a workbook with the worksheet
     const workbook = utils.book_new()

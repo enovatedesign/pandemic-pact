@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterCsv } from '../../app/helpers/csv-filter'
+import { exportHeader } from '../helpers/export-headers'
 
 // filterCsv underpins every filtered export. It matches on the raw first column
 // rather than parsing, so the invariant it depends on — id is column one — is
@@ -52,4 +53,12 @@ test('handles an id list far larger than the row count', () => {
     const ids = Array.from({ length: 50000 }, (unused, index) => `G${index}`)
 
     assert.equal(filterCsv(csv, ids), 'GrantID,Title,Amount\nG1,Alpha,100\nG2,Beta,200\nG3,Gamma,300')
+})
+
+test('funding export headers say award, other columns keep their names', () => {
+    assert.deepEqual(
+        ['GrantID', 'PubMedGrantId', 'GrantTitleEng', 'GrantAmountConverted'].map(exportHeader),
+        ['AwardID', 'PubMedAwardId', 'AwardTitleEng', 'AwardAmountConverted'],
+    )
+    assert.deepEqual(['TrialID', 'PublicationYearOfAward'].map(exportHeader), ['TrialID', 'PublicationYearOfAward'])
 })
