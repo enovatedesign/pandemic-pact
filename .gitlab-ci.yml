@@ -308,7 +308,9 @@ check_figshare_updates:
     extends: .dataset_update_job
     stage: build
     variables:
-        FIGSHARE_REPORT_DIR: /tmp/figshare-update
+        # Inside the project because after_script gets a fresh container, which
+        # keeps nothing written elsewhere.
+        FIGSHARE_REPORT_DIR: $CI_PROJECT_DIR/.figshare-update
     before_script:
         - npm ci --cache .npm --prefer-offline
     script:
@@ -317,7 +319,6 @@ check_figshare_updates:
         - |
             if [ ! -f "$FIGSHARE_REPORT_DIR/commit-message.txt" ]; then
                 echo "Nothing to commit"
-                touch "$FIGSHARE_REPORT_DIR/finished"
                 exit 0
             fi
         - !reference [.enovabot_git]
@@ -325,14 +326,13 @@ check_figshare_updates:
         # Rejected if develop has moved on since this pipeline started, in which
         # case the next run picks the update up.
         - git push "$PUSH_URL" HEAD:refs/heads/develop
-        - touch "$FIGSHARE_REPORT_DIR/finished"
     # The check stays quiet about a problem it has already announced, by leaving
     # an empty discord.txt. No file at all means it failed some other way.
     after_script:
         - |
             DISCORD_MESSAGE=""
             REPORT="$FIGSHARE_REPORT_DIR/discord.txt"
-            if [ -f "$FIGSHARE_REPORT_DIR/finished" ]; then
+            if [ "$CI_JOB_STATUS" = "success" ]; then
                 if [ -s "$REPORT" ] && [ -f "$FIGSHARE_REPORT_DIR/commit-message.txt" ]; then
                     DISCORD_MESSAGE=":package: $CI_PROJECT_TITLE: new Figshare files committed to develop. They go to production if the staging checks pass."$'\n'"$(cat "$REPORT")"
                 elif [ -s "$REPORT" ]; then
