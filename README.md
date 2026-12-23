@@ -321,6 +321,7 @@ Notes:
 | Doc | Covers |
 | --- | --- |
 | [`docs/decoupled-build.md`](docs/decoupled-build.md) | How deploys actually work: GitLab runs the heavy generate, Vercel only ever takes the cached path. Per-environment S3 prefixes and OpenSearch indexes, the freshness gate, and the safety properties that make it fail closed. |
+| [`docs/dataset-updates.md`](docs/dataset-updates.md) | How new Figshare files are picked up, checked and released automatically, when that stops, and how to roll back or release by hand. |
 | [`docs/generate-performance.md`](docs/generate-performance.md) | Constraints to preserve when changing `npm run generate` — why `extractCheckboxAndPrefixFields` is single-pass, why its slower predecessors are deliberately kept, and the byte-parity check any generate change must pass. |
 | [`docs/clinical-trials-follow-ups.md`](docs/clinical-trials-follow-ups.md) | Deferred structural and efficiency items from the Clinical Trials review. None is a live bug. |
 | [`docs/nextjs-16-upgrade.md`](docs/nextjs-16-upgrade.md) | Staged tracker for the `next@14` → `next@16` / React 19 migration: target versions, the test backstop that goes in first, and the Next 15/16 breaking changes this codebase does and does not hit. Delete once the upgrade lands. |
