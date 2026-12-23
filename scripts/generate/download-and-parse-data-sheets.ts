@@ -109,6 +109,7 @@ export default async function downloadAndParseDataSheet (grantsOnly: boolean = f
         await downloadCsvAndConvertToJson(outbreaksFile.download_url, 'outbreaks')
     } catch (err: any) {
         error(`Error: ${err.message}`)
+        throw err
     }
 
     return { useCachedFiles: false }

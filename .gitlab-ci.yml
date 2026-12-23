@@ -1,11 +1,18 @@
 default:
     image: gitlab.enovate.co.uk:5050/docker-images/php-ci:php${PHP_VERSION}-node${NODE_VERSION}
 
+include:
+    # Provides .send_discord_message
+    - project: public-projects/gitlab-ci-yaml
+      file: /includes/functions/discord.yml
+
 stages:
     - test
     - build
     - deploy
     - verify
+    - promote
+    - notify
 
 # Lint and unit tests. Gates every deploy job below: a failure here means the
 # deploy stage never runs and no Vercel hook is fired.
@@ -269,3 +276,102 @@ smoke_production:
           when: never
         - if: $CI_COMMIT_BRANCH == "master"
           when: on_success
+
+# --- Automatic dataset updates (docs/dataset-updates.md) ---
+# check_figshare_updates commits new Figshare file IDs to develop. That push runs
+# the ordinary develop pipeline, and once its smoke checks pass
+# promote_dataset_update merges the same commit into master.
+
+.enovabot_git:
+    - eval $(ssh-agent -s)
+    - echo "$ENOVABOT_SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
+    - export PUSH_URL="git@gitlab.enovate.co.uk:${CI_PROJECT_PATH}.git"
+    - git config user.email "support@enovate.co.uk"
+    - git config user.name "Enovabot"
+
+.dataset_update_job:
+    interruptible: false
+    dependencies: []
+    variables:
+        # The check looks for rolled-back IDs in the history, and the promotion
+        # compares and merges branches.
+        GIT_DEPTH: "0"
+        DISCORD_WEBHOOK_URL: $DISCORD_CHANNEL_AUTOMATIC_UPDATES_WEBHOOK
+
+check_figshare_updates:
+    extends: .dataset_update_job
+    stage: build
+    variables:
+        FIGSHARE_REPORT_DIR: /tmp/figshare-update
+    before_script:
+        - npm ci --cache .npm --prefer-offline
+    script:
+        - npm run check-figshare-updates
+        - |
+            if [ ! -f "$FIGSHARE_REPORT_DIR/commit-message.txt" ]; then
+                echo "Nothing to commit"
+                touch "$FIGSHARE_REPORT_DIR/finished"
+                exit 0
+            fi
+        - !reference [.enovabot_git]
+        - git commit --file "$FIGSHARE_REPORT_DIR/commit-message.txt" -- scripts/config/data-sources.ts
+        # Rejected if develop has moved on since this pipeline started, in which
+        # case the next run picks the update up.
+        - git push "$PUSH_URL" HEAD:refs/heads/develop
+        - touch "$FIGSHARE_REPORT_DIR/finished"
+    # The check stays quiet about a problem it has already announced, by leaving
+    # an empty discord.txt. No file at all means it failed some other way.
+    after_script:
+        - |
+            DISCORD_MESSAGE=""
+            REPORT="$FIGSHARE_REPORT_DIR/discord.txt"
+            if [ -f "$FIGSHARE_REPORT_DIR/finished" ]; then
+                if [ -s "$REPORT" ] && [ -f "$FIGSHARE_REPORT_DIR/commit-message.txt" ]; then
+                    DISCORD_MESSAGE=":package: $CI_PROJECT_TITLE: new Figshare files committed to develop. They go to production if the staging checks pass."$'\n'"$(cat "$REPORT")"
+                elif [ -s "$REPORT" ]; then
+                    DISCORD_MESSAGE=":warning: $CI_PROJECT_TITLE: Figshare check"$'\n'"$(cat "$REPORT")"
+                fi
+            elif [ ! -f "$REPORT" ] || [ -s "$REPORT" ]; then
+                DISCORD_MESSAGE=":x: @everyone $CI_PROJECT_TITLE: Figshare update failed, nothing was published. $CI_JOB_URL"$'\n'"$(cat "$REPORT" 2>/dev/null || true)"
+            fi
+        - !reference [.send_discord_message]
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "develop" && $SCHEDULED_TASK == "figshare_check"
+
+promote_dataset_update:
+    extends: .dataset_update_job
+    stage: promote
+    needs:
+        - smoke_develop
+    script:
+        - !reference [.enovabot_git]
+        - DISCORD_MESSAGE=""
+        - bash scripts/ci/promote-dataset-update.sh "$CI_COMMIT_SHA" "$PUSH_URL" | tee /tmp/promote.log
+        - |
+            if grep -q '^PROMOTED' /tmp/promote.log; then
+                DISCORD_MESSAGE=":rocket: $CI_PROJECT_TITLE: dataset update passed staging and is deploying to production."
+            elif grep -q '^SKIPPED' /tmp/promote.log; then
+                DISCORD_MESSAGE=":warning: $CI_PROJECT_TITLE: dataset update is on staging, but develop also has unreleased work. Merge develop into master by hand."
+            fi
+        - !reference [.send_discord_message]
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "schedule"
+          when: never
+        - if: $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE =~ /\[AUTOMATIC_DATASET_UPDATE\]/
+
+notify_dataset_update_failure:
+    stage: notify
+    dependencies: []
+    variables:
+        GIT_STRATEGY: none
+        DISCORD_WEBHOOK_URL: $DISCORD_CHANNEL_AUTOMATIC_UPDATES_WEBHOOK
+    script:
+        - |
+            DISCORD_MESSAGE=":x: @everyone $CI_PROJECT_TITLE: pipeline failed on $CI_COMMIT_BRANCH after an automatic dataset update. $CI_PIPELINE_URL"
+        - !reference [.send_discord_message]
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "schedule"
+          when: never
+        - if: $CI_COMMIT_BRANCH =~ /^(develop|master)$/ && $CI_COMMIT_MESSAGE =~ /\[AUTOMATIC_DATASET_UPDATE\]/
+          when: on_failure
