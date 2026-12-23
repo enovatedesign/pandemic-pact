@@ -282,6 +282,11 @@ smoke_production:
 # the ordinary develop pipeline, and once its smoke checks pass
 # promote_dataset_update merges the same commit into master.
 
+# The check looks for rolled-back IDs in the history, and the promotion compares
+# and merges branches. Not done with GIT_DEPTH, which is overridden outside this file.
+.full_history:
+    - if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --quiet --unshallow origin; fi
+
 .enovabot_git:
     - eval $(ssh-agent -s)
     - echo "$ENOVABOT_SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
@@ -294,9 +299,6 @@ smoke_production:
     interruptible: false
     dependencies: []
     variables:
-        # The check looks for rolled-back IDs in the history, and the promotion
-        # compares and merges branches.
-        GIT_DEPTH: "0"
         DISCORD_WEBHOOK_URL: $DISCORD_CHANNEL_AUTOMATIC_UPDATES_WEBHOOK
 
 check_figshare_updates:
@@ -307,6 +309,7 @@ check_figshare_updates:
     before_script:
         - npm ci --cache .npm --prefer-offline
     script:
+        - !reference [.full_history]
         - npm run check-figshare-updates
         - |
             if [ ! -f "$FIGSHARE_REPORT_DIR/commit-message.txt" ]; then
@@ -345,6 +348,7 @@ promote_dataset_update:
     needs:
         - smoke_develop
     script:
+        - !reference [.full_history]
         - !reference [.enovabot_git]
         - DISCORD_MESSAGE=""
         - bash scripts/ci/promote-dataset-update.sh "$CI_COMMIT_SHA" "$PUSH_URL" | tee /tmp/promote.log
