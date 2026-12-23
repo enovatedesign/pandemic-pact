@@ -64,6 +64,9 @@ fetch_pubmed_data:
         - npm run fetch-pubmed-data
     rules:
         - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "master"
+    # One request per grant, so a full refresh takes 4 hours or more. A retry
+    # resumes from the last checkpoint.
+    timeout: 8 hours
     retry: 2
 
 # Grant pages cache their PubMed data per deployment, so publications only go
