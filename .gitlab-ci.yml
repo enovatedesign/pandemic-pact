@@ -14,6 +14,20 @@ stages:
     - promote
     - notify
 
+# npm's download cache, not node_modules, so one key is safe across the php-ci
+# and Playwright images. Without it --prefer-offline has nothing to read.
+.npm_cache:
+    key:
+        files:
+            - package-lock.json
+    paths:
+        - .npm/
+
+# For the jobs an automatic dataset update runs through, where a dropped
+# connection would otherwise alert @everyone.
+.npm_ci_with_retry:
+    - npm ci --cache .npm --prefer-offline || { sleep 15; npm ci --cache .npm --prefer-offline; }
+
 # Lint and unit tests. Gates every deploy job below: a failure here means the
 # deploy stage never runs and no Vercel hook is fired.
 #
@@ -26,8 +40,9 @@ stages:
 # `npm test` compiles tsconfig-scripts, which needs no generated data.
 unit_tests:
     stage: test
+    cache: !reference [.npm_cache]
     before_script:
-        - npm ci --cache .npm --prefer-offline
+        - !reference [.npm_ci_with_retry]
     script:
         - npx eslint .
         - npm test
@@ -44,8 +59,9 @@ unit_tests:
     # Must match @playwright/test exactly, which is pinned without a caret in
     # package.json for that reason — the image ships only its own browser build.
     image: mcr.microsoft.com/playwright:v1.62.1-noble
+    cache: !reference [.npm_cache]
     before_script:
-        - npm ci --cache .npm --prefer-offline
+        - !reference [.npm_ci_with_retry]
     script:
         - npm run test:smoke
         - npm run test:e2e
@@ -58,6 +74,7 @@ unit_tests:
 
 fetch_pubmed_data:
     stage: build
+    cache: !reference [.npm_cache]
     before_script:
         - npm ci --cache .npm --prefer-offline 
     script:
@@ -96,6 +113,7 @@ deploy_review:
         # Feature branches index into their own <branch>-grants-v2 (getIndexName
         # normalises this); the S3 prefix derives from CI_COMMIT_REF_NAME the same way.
         SEARCH_INDEX_PREFIX_OVERRIDE: $CI_COMMIT_REF_NAME
+    cache: !reference [.npm_cache]
     before_script:
         - npm ci --cache .npm --prefer-offline
     script:
@@ -189,8 +207,9 @@ stop_review:
 # cached build path.
 .deploy_decoupled:
     stage: deploy
+    cache: !reference [.npm_cache]
     before_script:
-        - npm ci --cache .npm --prefer-offline
+        - !reference [.npm_ci_with_retry]
     script:
         - |
             set -e
@@ -311,8 +330,9 @@ check_figshare_updates:
         # Inside the project because after_script gets a fresh container, which
         # keeps nothing written elsewhere.
         FIGSHARE_REPORT_DIR: $CI_PROJECT_DIR/.figshare-update
+    cache: !reference [.npm_cache]
     before_script:
-        - npm ci --cache .npm --prefer-offline
+        - !reference [.npm_ci_with_retry]
     script:
         - !reference [.full_history]
         - npm run check-figshare-updates
